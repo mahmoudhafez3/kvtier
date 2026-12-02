@@ -1,0 +1,19 @@
+# S2: the scenario where caching is expected to LOSE (or at best break even): only short prefixes,
+# nearly uniform popularity, so reuse is rare and any restore from a slow tier costs more than recompute.
+# GENERATED workload, not a production trace.
+name: s2_uniform_short_loses
+description: >
+  8000 short prefixes (128-512 tokens, WikiText) with near-uniform popularity (Zipf s=0.2).
+  Success criterion: the value-based policy declines to admit/restore and matches no-reuse, while an
+  always-restore tiered cache is slower.
+seed: 0
+duration_s: 300
+tenants: {n: 8, weights: equal, ws_weights: equal}
+arrivals: {process: poisson, rate_rps: 10.0}
+prefixes:
+  zipf_s: 0.2
+  shared_prob: 0.5
+  classes:
+    - {name: short, count: 8000, tokens: [128, 512], source: wikitext, rank: random, shared_fraction: 0.3}
+suffix_tokens: [24, 96]
+output_tokens: [16, 32]

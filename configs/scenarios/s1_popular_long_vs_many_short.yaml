@@ -1,0 +1,20 @@
+# S1: a few long, popular document prefixes compete with many short ones.
+# GENERATED workload (LongBench documents + WikiText-103 paragraphs), not a production trace.
+# rate_rps is a placeholder: it is calibrated after Milestone 1 so that the no-reuse baseline runs at
+# roughly 60% utilisation of the measured prefill throughput (recorded in results/raw/calibration).
+name: s1_popular_long_vs_many_short
+description: >
+  80 long prefixes (4k-12k tokens, LongBench) hold the top popularity ranks; 1500 short prefixes
+  (128-512 tokens, WikiText) fill the tail. Zipf popularity over the combined ranking.
+seed: 0
+duration_s: 900
+tenants: {n: 8, weights: equal, ws_weights: equal}
+arrivals: {process: poisson, rate_rps: 2.0}
+prefixes:
+  zipf_s: 1.0
+  shared_prob: 0.5
+  classes:
+    - {name: long,  count: 80,   tokens: [4096, 12288], source: longbench, rank: top,  shared_fraction: 0.6}
+    - {name: short, count: 1500, tokens: [128, 512],    source: wikitext,  rank: tail, shared_fraction: 0.3}
+suffix_tokens: [24, 96]
+output_tokens: [16, 32]

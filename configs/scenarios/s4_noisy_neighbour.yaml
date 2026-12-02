@@ -1,0 +1,21 @@
+# S4: one heavy tenant with a large private working set against five small tenants (quota/fairness test).
+# GENERATED workload, not a production trace.
+name: s4_noisy_neighbour
+description: >
+  Tenant 0 issues half of the requests and owns 70% of the private prefixes; tenants 1-5 are small.
+  Most prefixes are tenant-private (shared_fraction 0.2) so isolation and quotas matter.
+seed: 0
+duration_s: 900
+tenants:
+  n: 6
+  weights: [0.5, 0.1, 0.1, 0.1, 0.1, 0.1]
+  ws_weights: [0.7, 0.06, 0.06, 0.06, 0.06, 0.06]
+arrivals: {process: poisson, rate_rps: 2.0}
+prefixes:
+  zipf_s: 0.9
+  shared_prob: 0.2
+  classes:
+    - {name: long,  count: 60,  tokens: [4096, 12288], source: longbench, rank: top,  shared_fraction: 0.2}
+    - {name: short, count: 600, tokens: [128, 512],    source: wikitext,  rank: tail, shared_fraction: 0.3}
+suffix_tokens: [24, 96]
+output_tokens: [16, 32]

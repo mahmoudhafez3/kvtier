@@ -1,0 +1,18 @@
+# S3: same prefix pool and popularity as S1 but with ON/OFF arrival bursts, so burstiness is the only change
+# (the arrival stream is independent of the prefix streams, so S1 and S3 share an identical prefix pool).
+# GENERATED workload, not a production trace.
+name: s3_burst
+description: >
+  S1's prefix pool with ON/OFF arrivals: 20 s bursts at 6x the base rate followed by 40 s at 0.25x.
+seed: 0
+duration_s: 900
+tenants: {n: 8, weights: equal, ws_weights: equal}
+arrivals: {process: onoff, rate_rps: 1.0, on_s: 20, off_s: 40, on_mult: 6.0, off_mult: 0.25}
+prefixes:
+  zipf_s: 1.0
+  shared_prob: 0.5
+  classes:
+    - {name: long,  count: 80,   tokens: [4096, 12288], source: longbench, rank: top,  shared_fraction: 0.6}
+    - {name: short, count: 1500, tokens: [128, 512],    source: wikitext,  rank: tail, shared_fraction: 0.3}
+suffix_tokens: [24, 96]
+output_tokens: [16, 32]
