@@ -24,6 +24,5 @@ probe_*.err
 Thumbs.db
 .DS_Store
 
-# LaTeX build products
+# The paper draft stays private (kept out of this public repository entirely)
 paper/
-docs/
