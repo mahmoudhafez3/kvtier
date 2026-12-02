@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Large or regenerable artefacts (traces are regenerated from seed + manifest)
+data/traces/
+data/raw/
+results/scratch/
+*.safetensors
+*.gguf
+
+# Cluster job logs are kept only after review (copy into results/raw/<run_id>/)
+slurm-*.out
+probe_*.out
+probe_*.err
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# LaTeX build products
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz

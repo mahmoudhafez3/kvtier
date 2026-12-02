@@ -1,0 +1,30 @@
+[project]
+name = "kvtier"
+version = "0.1.0"
+description = "Tiered prefix KV caching for shared LLM services: tier roofline, policy, workloads, and reproducible experiments"
+readme = "README.md"
+requires-python = ">=3.10"
+# Analysis/workload side only. Runs on a laptop (no GPU, no pandas: keeps the stack small and policy-friendly).
+dependencies = [
+  "numpy",
+  "scipy",
+  "matplotlib",
+  "pyarrow",
+  "tokenizers",
+  "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+# GPU serving stack is installed on Almesbar only and pinned after the Milestone 0 compatibility gate
+# (see envs/serve/). Deliberately not listed here so the laptop lock stays resolvable.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
