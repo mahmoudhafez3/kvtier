@@ -82,7 +82,7 @@ def main() -> int:
     dirs = sorted({d for pat in a.dirs for d in glob.glob(pat) if os.path.isdir(d)})
     table = []
     for d in dirs:
-        m = re.search(r"base_(s\d)_seed(\d+)", os.path.basename(d))
+        m = re.search(r"base_(s\d(?:_thr[\d.]+)?)_seed(\d+)", os.path.basename(d))
         if not m:
             continue
         for f in sorted(glob.glob(os.path.join(d, "replay_*.csv"))):
