@@ -18,8 +18,9 @@ module purge >/dev/null 2>&1; module load gcc/9.4 cuda/12.6 >/dev/null 2>&1
 A="$KV_ENVS/vllmA/bin/python"
 uv pip freeze --python "$A" 2>/dev/null | grep '==' > "$OUT/before.freeze"
 FOUND=""
-for v in 0.5.8 0.5.5 0.5.0 0.4.3 0.4.0 0.3.12 0.3.9 0.3.6 0.3.3; do
-  uv pip install --python "$A" --no-deps "lmcache==$v" > "$OUT/install_$v.log" 2>&1 || { echo "FAIL install $v" | tee -a "$SUM"; continue; }
+grep -E "^(torch|torchvision|torchaudio|vllm|transformers|tokenizers|numpy|triton)==" "$OUT/before.freeze" > "$OUT/overrides.txt"
+for v in 0.5.5 0.5.0 0.4.3 0.3.12 0.3.9; do
+  uv pip install --python "$A" --override "$OUT/overrides.txt" "lmcache==$v" > "$OUT/install_$v.log" 2>&1 || { echo "FAIL install $v" | tee -a "$SUM"; continue; }
   if "$A" -c "import lmcache.integration.vllm.vllm_v1_adapter" > "$OUT/import_$v.log" 2>&1; then
     echo "PASS adapter import lmcache==$v" | tee -a "$SUM"; FOUND=$v; break
   else
