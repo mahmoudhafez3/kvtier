@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import csv
 import glob
+import json
 import os
 import re
 import sys
@@ -86,7 +87,14 @@ def main() -> int:
             continue
         for f in sorted(glob.glob(os.path.join(d, "replay_*.csv"))):
             system = os.path.basename(f)[len("replay_"):-4]
-            row = dict(scenario=m.group(1), seed=int(m.group(2)), system=system, job=os.path.basename(d).split("_")[-1])
+            cfgp = os.path.join(d, "policy_cfg.json")
+            if system.startswith("policy") and os.path.exists(cfgp):   # name the policy variant from its recorded config
+                c = json.load(open(cfgp))
+                tag = ("" if c.get("min_gain_s", 0) > 0 else "_nogate") + ("_quota" if c.get("quota_fraction", 0) > 0 else "")
+                label = system + tag
+            else:
+                label = system
+            row = dict(scenario=m.group(1), seed=int(m.group(2)), system=label, job=os.path.basename(d).split("_")[-1])
             row.update(summarise(f, pm, os.path.join(d, f"lmcache_retrievals_{system}.csv")))
             table.append(row)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
