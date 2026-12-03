@@ -1,0 +1,141 @@
+{
+  "content_sha256": "8647ccfe21f2662f135eb1b9f91ef1c9291b103e8f859f8f3b014ff8545d0155",
+  "corpus": {
+    "kind": "real",
+    "longbench": {
+      "repo": "zai-org/LongBench",
+      "revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+      "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64"
+    },
+    "longbench_subsets": [
+      "2wikimqa",
+      "gov_report",
+      "hotpotqa",
+      "multifieldqa_en",
+      "musique",
+      "narrativeqa",
+      "qasper",
+      "qmsum",
+      "multi_news"
+    ],
+    "tokenizer": "qwen2.5-1.5b-instruct",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizers_version": "0.23.3",
+    "wikitext103": {
+      "repo": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+    }
+  },
+  "environment": {
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "files_sha256": {
+    "prefixes.csv": "db432fd3e2c9dc700586369172f7acb21eafe54b9b655b3f617d2127bf57d27d",
+    "requests.csv": "a04063d907679fa2236c4d65b5b6b08f53fcc8e26dc9c3b634953f6893b07fa6"
+  },
+  "generator_version": "1.0",
+  "git": {
+    "commit": "4c242b8ca8305f4baff9362ae4897d99a759201b",
+    "dirty": true
+  },
+  "label": "generated workload from public documents; NOT a production trace",
+  "scenario": {
+    "arrivals": {
+      "off_mult": 0.25,
+      "off_s": 40.0,
+      "on_mult": 4.0,
+      "on_s": 20.0,
+      "process": "poisson",
+      "rate_rps": 1.43
+    },
+    "classes": [
+      {
+        "count": 8000,
+        "name": "short",
+        "rank": "random",
+        "shared_fraction": 0.3,
+        "source": "wikitext",
+        "tokens": [
+          128,
+          512
+        ]
+      }
+    ],
+    "description": "8000 short prefixes (128-512 tokens, WikiText) with near-uniform popularity (Zipf s=0.2). Success criterion: the value-based policy declines to admit/restore and matches no-reuse, while an always-restore tiered cache is slower.\n",
+    "duration_s": 1800.0,
+    "extra": {},
+    "n_tenants": 8,
+    "name": "s2_uniform_short_loses",
+    "output_tokens": [
+      16,
+      32
+    ],
+    "seed": 2,
+    "shared_prob": 0.5,
+    "suffix_tokens": [
+      24,
+      96
+    ],
+    "tenant_weights": [
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125
+    ],
+    "tenant_ws_weights": [
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125
+    ],
+    "zipf_s": 0.2
+  },
+  "summary": {
+    "classes": {
+      "short": {
+        "prefixes": 8000,
+        "requests": 2546,
+        "tokens": 2205021
+      }
+    },
+    "compulsory_miss_fraction": 0.826394344069128,
+    "max_arrival_s": 1799.60389,
+    "mean_prompt_tokens": 334.32246661429696,
+    "n_prefixes": 8000,
+    "n_prefixes_touched": 2104,
+    "n_requests": 2546,
+    "prefix_len_quantiles_over_requests": {
+      "p10": 147.0,
+      "p50": 252.0,
+      "p90": 443.0,
+      "p99": 505.5500000000002
+    },
+    "requests_per_tenant": [
+      317,
+      336,
+      348,
+      290,
+      329,
+      294,
+      305,
+      327
+    ],
+    "reusable_token_fraction_upper_bound": 0.17537648499430702,
+    "working_set_bytes_touched": {
+      "qwen1.5-1.8b": 113203150848,
+      "qwen2.5-1.5b-instruct": 16508792832
+    },
+    "working_set_tokens_touched": 575781
+  }
+}

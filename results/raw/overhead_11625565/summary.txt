@@ -1,0 +1,11 @@
+rc=0 connector=none
+rc=0 connector=lmcache
+P=  128  overhead    0.52 ms   fit    1.33 ms
+P=  256  overhead    1.92 ms   fit    1.73 ms
+P=  512  overhead    2.81 ms   fit    2.54 ms
+P= 1024  overhead    4.39 ms   fit    4.15 ms
+P= 2048  overhead    7.43 ms   fit    7.37 ms
+P= 4096  overhead   14.05 ms   fit   13.81 ms
+P= 8192  overhead   26.52 ms   fit   26.69 ms
+s0=0.00093 s  s1=3.145e-06 s/token
+DONE 2026-12-03T21:24:12+04:00

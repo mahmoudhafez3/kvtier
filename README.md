@@ -1,36 +1,40 @@
 # kvtier
 
-Tiered prefix KV caching for shared LLM services: a measured tier roofline, a restore-versus-recompute
-policy, a deterministic multi-tenant workload generator, and reproducible experiments on a V100 cluster.
+Tiered prefix KV caching for shared LLM services: a measured **tier roofline**, a value-based
+restore-versus-recompute policy, a deterministic multi-tenant workload generator, and real replay
+experiments (vLLM 0.19.1 + LMCache 0.5.0) on a V100 cluster node. Course project (COSC 738, Khalifa University).
 
-Status: work in progress (course project, COSC 738, Khalifa University). Nothing here is a production trace:
-all workloads are **generated** from public datasets (LongBench, WikiText-103) with a documented seed.
+**All workloads are generated** from public datasets (LongBench, WikiText-103) with a documented seed.
+They are not production traces.
+
+## Reproduce the main figure (no GPU needed)
+
+```
+uv sync --frozen
+make main-figure      # raw CSVs in results/raw -> results/tables/summary_all.csv, main_table.csv, results/figures/main_p95.png
+make figures          # every figure and table (roofline, loss figure, tier sweep, LaTeX tables)
+make test             # unit tests (workload determinism, policy, runtime engine, throttle)
+```
+
+`make traces` regenerates the 12 traces (4 scenarios x seeds 0-2); their SHA-256 are in `data/manifests/`.
+Datasets are fetched at pinned revisions by `scripts/fetch_data.py` (hashes in `data/datasets.lock.json`).
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
-| `src/kvtier/workload/` | seeded multi-tenant request generator and trace manifest |
-| `src/kvtier/policy/` | cost model and value-density policy (value = lambda_hat x time saved / bytes) |
-| `src/kvtier/sim/` | discrete-event simulator for sweeps that cannot be run for real |
-| `src/kvtier/runtime/` | vLLM + LMCache adapter and per-request logger |
-| `src/kvtier/analysis/` | confidence intervals, fairness metrics, figure and table scripts |
-| `native/restore_engine/` | C++ (pthreads/OpenMP) parallel NVMe-to-pinned-memory restore engine |
-| `bench/` | bandwidth microbenchmarks and kernel roofline |
-| `slurm/` | sbatch templates for Almesbar |
-| `tests/` | determinism, byte-exact restore, and reuse-vs-recompute equivalence tests |
-| `results/raw/` | raw CSVs, profiler traces, hardware/software metadata per run |
-| `data/manifests/` | trace manifests (seed, parameters, dataset revisions, SHA-256) |
-| `docs/` | cluster how-to and notes |
+| `src/kvtier/workload/` | seeded generator and trace manifest |
+| `src/kvtier/policy/`, `src/kvtier/runtime/` | cost model, value policy, LMCache admission/eviction adapter, disk-bandwidth throttle |
+| `bench/` | open-loop replay, correctness, kernel/bandwidth/overhead/tier-sweep microbenchmarks |
+| `slurm/` | the exact job scripts used on the cluster (exclusive GPU nodes) |
+| `scripts/` | analysis, figures, tables, calibration |
+| `results/raw/` | per-request CSVs, policy configs, environment metadata per run (cluster paths redacted; verbose engine logs omitted) |
+| `data/calibration/` | measured prefill timings, bandwidths, store-overhead fit |
 
-## Reproduce
+## Systems compared
+No reuse; GPU-only LRU (vLLM prefix cache); LMCache (CPU, CPU+disk); value policy (+ optional per-tenant quota).
+Scenarios: S1 popular long prefixes vs many short, S2 uniform short prefixes (caching loses), S3 burst, S4 noisy neighbour.
 
-Laptop side (workloads, analysis, figures; no GPU needed):
-
-```
-uv sync --frozen
-uv run pytest
-```
-
-The one-command main-figure target will be added with the first real results.
-Cluster side: see `docs/almesbar.md`.
+## Known limits
+One GPU generation (V100) and one primary model (Qwen2.5-1.5B); three seeds; generated workloads; the network
+file system tier has server-side caching (upper bound); the NVMe tier is emulated.

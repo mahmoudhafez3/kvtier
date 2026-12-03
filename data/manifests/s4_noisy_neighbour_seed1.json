@@ -1,0 +1,151 @@
+{
+  "content_sha256": "56f52ac6526a8d9887a979786cfa61765e61a0974ef2b6e03c893c356b93273a",
+  "corpus": {
+    "kind": "real",
+    "longbench": {
+      "repo": "zai-org/LongBench",
+      "revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+      "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64"
+    },
+    "longbench_subsets": [
+      "2wikimqa",
+      "gov_report",
+      "hotpotqa",
+      "multifieldqa_en",
+      "musique",
+      "narrativeqa",
+      "qasper",
+      "qmsum",
+      "multi_news"
+    ],
+    "tokenizer": "qwen2.5-1.5b-instruct",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizers_version": "0.23.3",
+    "wikitext103": {
+      "repo": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+    }
+  },
+  "environment": {
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "files_sha256": {
+    "prefixes.csv": "51ce53189155a3bfce923fbb7a8c8e956cc8fa699a405e880c5cd593eae1c848",
+    "requests.csv": "347298d27d13a6359588d0957c26a9b93121825cc1955a3d381315347a3f686d"
+  },
+  "generator_version": "1.0",
+  "git": {
+    "commit": "4c242b8ca8305f4baff9362ae4897d99a759201b",
+    "dirty": true
+  },
+  "label": "generated workload from public documents; NOT a production trace",
+  "scenario": {
+    "arrivals": {
+      "off_mult": 0.25,
+      "off_s": 40.0,
+      "on_mult": 4.0,
+      "on_s": 20.0,
+      "process": "poisson",
+      "rate_rps": 0.38
+    },
+    "classes": [
+      {
+        "count": 60,
+        "name": "long",
+        "rank": "top",
+        "shared_fraction": 0.2,
+        "source": "longbench",
+        "tokens": [
+          4096,
+          12288
+        ]
+      },
+      {
+        "count": 600,
+        "name": "short",
+        "rank": "tail",
+        "shared_fraction": 0.3,
+        "source": "wikitext",
+        "tokens": [
+          128,
+          512
+        ]
+      }
+    ],
+    "description": "Tenant 0 issues half of the requests and owns 70% of the private prefixes; tenants 1-5 are small. Most prefixes are tenant-private (shared_fraction 0.2) so isolation and quotas matter.\n",
+    "duration_s": 1800.0,
+    "extra": {},
+    "n_tenants": 6,
+    "name": "s4_noisy_neighbour",
+    "output_tokens": [
+      16,
+      32
+    ],
+    "seed": 1,
+    "shared_prob": 0.2,
+    "suffix_tokens": [
+      24,
+      96
+    ],
+    "tenant_weights": [
+      0.5,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "tenant_ws_weights": [
+      0.7,
+      0.06,
+      0.06,
+      0.06,
+      0.06,
+      0.06
+    ],
+    "zipf_s": 0.9
+  },
+  "summary": {
+    "classes": {
+      "long": {
+        "prefixes": 60,
+        "requests": 324,
+        "tokens": 469889
+      },
+      "short": {
+        "prefixes": 600,
+        "requests": 379,
+        "tokens": 166940
+      }
+    },
+    "compulsory_miss_fraction": 0.4139402560455192,
+    "max_arrival_s": 1797.71272,
+    "mean_prompt_tokens": 3914.6415362731154,
+    "n_prefixes": 660,
+    "n_prefixes_touched": 291,
+    "n_requests": 703,
+    "prefix_len_quantiles_over_requests": {
+      "p10": 161.2,
+      "p50": 460.0,
+      "p90": 10070.0,
+      "p99": 11625.280000000002
+    },
+    "requests_per_tenant": [
+      360,
+      81,
+      69,
+      55,
+      71,
+      67
+    ],
+    "reusable_token_fraction_upper_bound": 0.8164166370842814,
+    "working_set_bytes_touched": {
+      "qwen1.5-1.8b": 97812676608,
+      "qwen2.5-1.5b-instruct": 14264348672
+    },
+    "working_set_tokens_touched": 497501
+  }
+}

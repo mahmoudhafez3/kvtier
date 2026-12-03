@@ -26,3 +26,9 @@ Thumbs.db
 
 # The paper draft stays private (kept out of this public repository entirely)
 paper/
+
+# Raw run logs (verbose, contain cluster paths): per-request CSVs/JSON/summaries are tracked instead
+results/raw/**/*.log
+results/raw/*.out
+results/raw/m0_*/
+results/raw/lmc*/
