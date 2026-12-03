@@ -1,0 +1,81 @@
+"""Write the paper's LaTeX tables from the result CSVs, so that no number in the paper is typed by hand.
+
+    python scripts/make_tex_tables.py --out ../paper/generated
+Reads results/tables/main_table.csv (scripts/make_figures.py) and results/tables/tier_roofline.csv (scripts/make_roofline.py).
+"""
+import argparse
+import csv
+import os
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ORDER = ["noreuse", "gpulru", "lmcache_cpu", "lmcache_disk", "policy_disk", "policy_disk_quota"]
+NAMES = {"noreuse": "No reuse", "gpulru": "GPU-only LRU", "lmcache_cpu": "LMCache (CPU)", "lmcache_disk": "LMCache (CPU+disk)",
+         "policy_disk": "Value policy", "policy_disk_quota": "Value policy + quota"}
+BS = chr(92)          # a backslash, to keep LaTeX out of Python escapes
+EOL = BS * 2 + "\n"
+
+
+def write(path, lines):
+    with open(path, "w", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def main_table(out):
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "results", "tables", "main_table.csv"))))
+    d = {(r["scenario"], r["system"]): r for r in rows}
+
+    def cell(sc, s):
+        r = d.get((sc, s))
+        if not r:
+            return "--"
+        prec = 3 if sc == "s2" else 2
+        v, c = float(r["ttft_p95_mean"]), float(r.get("ttft_p95_ci95") or 0)
+        return f"{v:.{prec}f}" + (f"${BS}pm${c:.{prec}f}" if c > 0 else "")
+
+    def num(sc, s, key):
+        r = d.get((sc, s))
+        return f"{float(r[key]):.2f}" if r and r.get(key) not in (None, "") else "--"
+
+    lines = [BS + "begin{tabular}{@{}lrrrrrr@{}}", BS + "toprule",
+             "System & S1 & S2 & S3 & S4 & Hit$_{S1}$ & Jain$_{S4}$ " + BS * 2, BS + "midrule"]
+    for s in ORDER:
+        if not any((sc, s) in d for sc in ("s1", "s2", "s3", "s4")):
+            continue
+        cells = [cell(sc, s) for sc in ("s1", "s2", "s3", "s4")] + [num("s1", s, "hit_rate_mean"), num("s4", s, "jain_mean")]
+        lines.append(NAMES[s] + " & " + " & ".join(cells) + " " + BS * 2)
+    lines += [BS + "bottomrule", BS + "end{tabular}"]
+    write(os.path.join(out, "main_table.tex"), lines)
+    seeds = max(int(r["seeds"]) for r in rows)
+    write(os.path.join(out, "seeds.tex"), [BS + "newcommand{" + BS + "nseeds}{" + str(seeds) + "}"])
+
+
+def roofline_table(out):
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "results", "tables", "tier_roofline.csv"))))
+    lines = [BS + "begin{tabular}{@{}llrrrr@{}}", BS + "toprule",
+             "Model & Tier & GB/s & Ridge & $P^{*}$ & $P^{*}_{50}$ " + BS * 2, BS + "midrule"]
+    last = None
+    for r in rows:
+        m = "Qwen2.5-1.5B" if "2.5" in r["model"] else "Qwen1.5-1.8B"
+        tier = r["tier"].replace("pinned host RAM (PCIe)", "host RAM").replace("local disk (ext4)", "local disk") \
+            .replace("/dpc (network FS)", "network FS").replace("NVMe-class (emulated)", "NVMe (emul.)")
+        lines.append(f"{m if m != last else ''} & {tier} & {float(r['bandwidth_GBps']):.1f} & {float(r['ridge_flop_per_byte']):.0f} & "
+                     f"{r['breakeven_tokens']} & {r['breakeven_50ms_tokens']} " + BS * 2)
+        last = m
+    lines += [BS + "bottomrule", BS + "end{tabular}"]
+    write(os.path.join(out, "roofline_table.tex"), lines)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    main_table(a.out)
+    roofline_table(a.out)
+    print("wrote", os.listdir(a.out))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
