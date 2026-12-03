@@ -1,0 +1,9 @@
+model,tier,bandwidth_GBps,latency_ms,kv_bytes_per_token,Pmax_TFLOPs,ridge_flop_per_byte,intensity_at_8k,pays_at_8k_bandwidth_only,breakeven_tokens,breakeven_50ms_tokens
+qwen2.5-1.5b-instruct,pinned host RAM (PCIe),12.38,2.0,28672,32.75,2644.8,115968.0,True,1,611
+qwen2.5-1.5b-instruct,local disk (ext4),1.13,5.0,28672,32.75,28924.1,115968.0,True,1,828
+qwen2.5-1.5b-instruct,/dpc (network FS),5.82,5.0,28672,32.75,5631.1,115968.0,True,1,661
+qwen2.5-1.5b-instruct,NVMe-class (emulated),3.5,0.1,28672,32.75,9358.2,115968.0,True,1,631
+qwen1.5-1.8b,pinned host RAM (PCIe),12.38,2.0,196608,33.81,2730.0,16448.0,True,1,798
+qwen1.5-1.8b,local disk (ext4),1.13,5.0,196608,33.81,29855.4,16448.0,False,3613,3958
+qwen1.5-1.8b,/dpc (network FS),5.82,5.0,196608,33.81,5812.4,16448.0,True,1,1037
+qwen1.5-1.8b,NVMe-class (emulated),3.5,0.1,196608,33.81,9659.5,16448.0,True,1,1303
