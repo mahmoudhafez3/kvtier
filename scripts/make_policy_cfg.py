@@ -29,6 +29,8 @@ def main():
     ap.add_argument("--no-disk", action="store_true")
     ap.add_argument("--tau", type=float, default=300.0)
     ap.add_argument("--quota", type=float, default=0.0)
+    ap.add_argument("--min-gain", type=float, default=0.05,
+                    help="skip caching/restoring when one hit saves less than this many seconds (fixed connector cost)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     d = defaultdict(list)
@@ -41,7 +43,7 @@ def main():
     cfg = dict(kv_bytes_per_token=kv, prefill_t0=pm.t0, prefill_a=pm.a, prefill_c=pm.c, host_bw=a.host_gbps * 1e9,
                host_lat=a.host_lat_s, host_capacity_tokens=int(a.cpu_gb * 1e9 / kv),
                disk_bw=0.0 if a.no_disk else a.disk_gbps * 1e9, disk_lat=a.disk_lat_s, tau_s=a.tau,
-               quota_fraction=a.quota)
+               quota_fraction=a.quota, min_gain_s=a.min_gain)
     Path(a.out).write_text(json.dumps(cfg, indent=1))
     print(json.dumps(cfg))
 

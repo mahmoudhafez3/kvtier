@@ -75,3 +75,9 @@ def test_decisions_disabled_flags_reproduce_baseline_behaviour():
     e = PolicyEngine(cfg(admission=False, restore_decision=False))
     assert e.on_request(toks(1, 100), 0, 0.0) is True
     assert e.should_restore(toks(1, 100), 0, 100) is True
+
+
+def test_min_gain_gate_skips_small_gains_but_stores_large_ones():
+    e = PolicyEngine(EngineConfig(**{**cfg().__dict__, "min_gain_s": 0.05}))
+    assert e.on_request(list(range(300)), 0, 0.0) is False       # ~0.05 s of prefill: a hit cannot beat the fixed cost
+    assert e.on_request(list(range(10_000, 14_000)), 0, 1.0) is True   # seconds of prefill: worth caching

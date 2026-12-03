@@ -77,6 +77,10 @@ class PolicyEngine:
         if key in self.shadow:
             self._lru_touch(key, self.shadow.entries[key].length, store=False)
             return True                                   # already stored: nothing to decide
+        if self.c.min_gain_s > 0 and \
+                self.pm.time(length) - self.host.restore_time(length * self.c.kv_bytes_per_token) <= self.c.min_gain_s:
+            self.stats["skipped_save"] += 1               # a hit would not pay for the connector's fixed per-request cost
+            return False
         if self.c.quota_fraction > 0 and tenant is not None:
             cap = self.c.host_capacity_tokens
             if self.shadow.used >= 0.9 * cap * self.c.kv_bytes_per_token and \
