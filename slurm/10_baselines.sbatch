@@ -24,7 +24,7 @@ OUT="results/raw/base_${TAG}_${SLURM_JOB_ID}"; mkdir -p "$OUT"; SUM="$OUT/summar
 export TMPDIR="/tmp/kv$SLURM_JOB_ID"; mkdir -p "$TMPDIR"
 { hostname; nvidia-smi --query-gpu=name,driver_version --format=csv,noheader; date -Is; uv pip freeze --python "$A" 2>/dev/null | grep -E "^(vllm|torch|lmcache|transformers)=="; git rev-parse HEAD; } > "$OUT/env.txt" 2>&1
 GPU_TOK=${GPU_TOK:-100000}; CPU_GB=${CPU_GB:-4}
-"$A" scripts/make_policy_cfg.py --prefill-csv data/calibration/prefill_qwen2.5-1.5b.csv --cpu-gb "$CPU_GB" --out "$OUT/policy_cfg.json" ${QUOTA:+--quota $QUOTA} > /dev/null 2>&1
+"$A" scripts/make_policy_cfg.py --prefill-csv data/calibration/prefill_qwen2.5-1.5b.csv --cpu-gb "$CPU_GB" --out "$OUT/policy_cfg.json" ${QUOTA:+--quota $QUOTA} ${OVERHEAD_JOB:+--overhead-csv results/raw/overhead_$OVERHEAD_JOB/store_overhead.csv} > /dev/null 2>&1
 export PYTHONPATH="$PWD/src:$PYTHONPATH"
 for SYS in ${SYSTEMS:-noreuse gpulru lmcache_cpu lmcache_disk}; do
   t0=$(date +%s)
