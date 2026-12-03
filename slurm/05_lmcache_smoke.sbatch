@@ -16,6 +16,9 @@ export PATH="$HOME/.local/bin:$PATH"
 OUT="results/raw/m0_lmc2_${SLURM_JOB_ID}"; mkdir -p "$OUT"; SUM="$OUT/summary.txt"; : > "$SUM"
 module purge >/dev/null 2>&1; module load gcc/9.4 cuda/12.6 >/dev/null 2>&1
 A="$KV_ENVS/vllmA/bin/python"
+# Slurm's default TMPDIR contains the login id and exceeds the 107-char AF_UNIX path limit used by LMCache's ZMQ sockets
+export TMPDIR="/tmp/kv$SLURM_JOB_ID"; mkdir -p "$TMPDIR"
+export PYTHONHASHSEED=0
 uv pip freeze --python "$A" 2>/dev/null | grep -iE "^(nixl|cupy|cuda-|nvidia-.*cu13)" > "$OUT/removed.txt"
 uv pip uninstall --python "$A" $(grep -ioE "^[a-z0-9_.-]+" "$OUT/removed.txt" | grep -iE "^(nixl|cupy)") > "$OUT/uninstall.log" 2>&1
 "$A" -c "import vllm, torch; print(vllm.__version__, torch.__version__)" 2>&1 | tail -1 | tee -a "$SUM"
