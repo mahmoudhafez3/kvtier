@@ -20,11 +20,20 @@ def main() -> int:
     ap.add_argument("--prefix-len", type=int, default=8192)
     ap.add_argument("--connector", default="LMCacheConnectorV1")
     ap.add_argument("--cpu-gb", default="16")
+    ap.add_argument("--mode", choices=["cpu", "disk"], default="cpu")
+    ap.add_argument("--disk-path", default="/tmp/kv_lmc_disk")
     a = ap.parse_args()
     # classic in-process configuration (environment variables); ignored by releases that use another mechanism
     os.environ.setdefault("LMCACHE_CHUNK_SIZE", "256")
-    os.environ.setdefault("LMCACHE_LOCAL_CPU", "True")
-    os.environ.setdefault("LMCACHE_MAX_LOCAL_CPU_SIZE", a.cpu_gb)
+    if a.mode == "cpu":
+        os.environ.setdefault("LMCACHE_LOCAL_CPU", "True")
+        os.environ.setdefault("LMCACHE_MAX_LOCAL_CPU_SIZE", a.cpu_gb)
+    else:  # disk tier (a small CPU buffer is still needed as the staging area)
+        os.makedirs(a.disk_path, exist_ok=True)
+        os.environ.setdefault("LMCACHE_LOCAL_CPU", "True")
+        os.environ.setdefault("LMCACHE_MAX_LOCAL_CPU_SIZE", "1")
+        os.environ.setdefault("LMCACHE_LOCAL_DISK", "file://" + a.disk_path)
+        os.environ.setdefault("LMCACHE_MAX_LOCAL_DISK_SIZE", "64")
 
     import vllm
     from vllm import LLM, SamplingParams
@@ -47,7 +56,7 @@ def main() -> int:
         llm.generate([prompt(k)], sp)
         times.append(time.perf_counter() - t0)
         time.sleep(1.0)  # give asynchronous stores time to finish before the next request
-    print("RESULT " + json.dumps({"vllm": vllm.__version__, "connector": a.connector, "prefix_len": a.prefix_len,
+    print("RESULT " + json.dumps({"vllm": vllm.__version__, "connector": a.connector, "mode": a.mode, "prefix_len": a.prefix_len,
                                   "latency_s": [round(t, 4) for t in times],
                                   "cold_over_warm": round(times[0] / min(times[1:]), 2)}))
     return 0
