@@ -1,5 +1,5 @@
 {
-  "content_sha256": "1a3a3cd314895864bff82ea04c51bd86c8f2ce784b85bcb63c157f4f5ff5793f",
+  "content_sha256": "b18c49f724f8e3cc5b4b2aed765ac9c76b70dd90159a9caf4a2bf97c66bbe30d",
   "corpus": {
     "kind": "real",
     "longbench": {
@@ -34,11 +34,11 @@
   },
   "files_sha256": {
     "prefixes.csv": "db180b6b8d650649e19e610d00d0748a2c67d5f031d6b9d28663566d2daf3157",
-    "requests.csv": "7809cddb01487de9b5e2aaa31bb0ae60673d5916e7d96ea59679bc94c4dd4ce6"
+    "requests.csv": "b8f77b19ea663754d1ecba5d2891aaf0202e5bb7a35613cd37abf16a0af10a3a"
   },
   "generator_version": "1.0",
   "git": {
-    "commit": "35ea6d69bca52ce2e7c21bc3f7a367f8f7891445",
+    "commit": "9ea27f15220343375927e6ebae72716c55555973",
     "dirty": true
   },
   "label": "generated workload from public documents; NOT a production trace",
@@ -49,7 +49,7 @@
       "on_mult": 6.0,
       "on_s": 20.0,
       "process": "onoff",
-      "rate_rps": 1.0
+      "rate_rps": 0.18
     },
     "classes": [
       {
@@ -76,7 +76,7 @@
       }
     ],
     "description": "S1's prefix pool with ON/OFF arrivals: 20 s bursts at 6x the base rate followed by 40 s at 0.25x.\n",
-    "duration_s": 900.0,
+    "duration_s": 1800.0,
     "extra": {},
     "n_tenants": 8,
     "name": "s3_burst",
@@ -116,42 +116,42 @@
     "classes": {
       "long": {
         "prefixes": 80,
-        "requests": 991,
+        "requests": 342,
         "tokens": 601847
       },
       "short": {
         "prefixes": 1500,
-        "requests": 966,
+        "requests": 354,
         "tokens": 412338
       }
     },
-    "compulsory_miss_fraction": 0.34133878385283595,
-    "max_arrival_s": 897.461575,
-    "mean_prompt_tokens": 3803.628513030148,
+    "compulsory_miss_fraction": 0.5172413793103449,
+    "max_arrival_s": 1777.836453,
+    "mean_prompt_tokens": 3714.0560344827586,
     "n_prefixes": 1580,
-    "n_prefixes_touched": 668,
-    "n_requests": 1957,
+    "n_prefixes_touched": 360,
+    "n_requests": 696,
     "prefix_len_quantiles_over_requests": {
-      "p10": 169.60000000000002,
-      "p50": 4118.0,
+      "p10": 170.0,
+      "p50": 494.5,
       "p90": 9371.0,
-      "p99": 12101.0
+      "p99": 12215.0
     },
     "requests_per_tenant": [
-      267,
-      216,
-      251,
-      235,
-      235,
-      240,
-      254,
-      259
+      100,
+      77,
+      85,
+      86,
+      91,
+      76,
+      94,
+      87
     ],
-    "reusable_token_fraction_upper_bound": 0.8954144165063042,
+    "reusable_token_fraction_upper_bound": 0.7519554109666621,
     "working_set_bytes_touched": {
-      "qwen1.5-1.8b": 150631415808,
-      "qwen2.5-1.5b-instruct": 21967081472
+      "qwen1.5-1.8b": 124000665600,
+      "qwen2.5-1.5b-instruct": 18083430400
     },
-    "working_set_tokens_touched": 766151
+    "working_set_tokens_touched": 630700
   }
 }

@@ -1,5 +1,5 @@
 {
-  "content_sha256": "489424de267232b16b0f27d1e0cf00ee9b3ea53d6a762559b3be198f61cce232",
+  "content_sha256": "803584ee12856fbff4c13048440eb5f719b67c951e05cad7d859e9127a799640",
   "corpus": {
     "kind": "real",
     "longbench": {
@@ -34,11 +34,11 @@
   },
   "files_sha256": {
     "prefixes.csv": "8616d0802e244c5caaa5270fce117d050097efca0a62abf5af63238c7c7e9bbd",
-    "requests.csv": "da8cb850a64d56513ee5801ca6416371318db958ac35a0b0af1fe50584ef117c"
+    "requests.csv": "d9e5ef1a1eedfa7212bf6115aedebcb209e592b941cde4377d32a40fa34dc5d8"
   },
   "generator_version": "1.0",
   "git": {
-    "commit": "35ea6d69bca52ce2e7c21bc3f7a367f8f7891445",
+    "commit": "9ea27f15220343375927e6ebae72716c55555973",
     "dirty": true
   },
   "label": "generated workload from public documents; NOT a production trace",
@@ -49,7 +49,7 @@
       "on_mult": 4.0,
       "on_s": 20.0,
       "process": "poisson",
-      "rate_rps": 2.0
+      "rate_rps": 0.38
     },
     "classes": [
       {
@@ -76,7 +76,7 @@
       }
     ],
     "description": "Tenant 0 issues half of the requests and owns 70% of the private prefixes; tenants 1-5 are small. Most prefixes are tenant-private (shared_fraction 0.2) so isolation and quotas matter.\n",
-    "duration_s": 900.0,
+    "duration_s": 1800.0,
     "extra": {},
     "n_tenants": 6,
     "name": "s4_noisy_neighbour",
@@ -112,40 +112,40 @@
     "classes": {
       "long": {
         "prefixes": 60,
-        "requests": 845,
+        "requests": 313,
         "tokens": 465712
       },
       "short": {
         "prefixes": 600,
-        "requests": 938,
+        "requests": 366,
         "tokens": 166809
       }
     },
-    "compulsory_miss_fraction": 0.25518788558609085,
-    "max_arrival_s": 899.631397,
-    "mean_prompt_tokens": 3830.0426247896803,
+    "compulsory_miss_fraction": 0.44477172312223856,
+    "max_arrival_s": 1795.516375,
+    "mean_prompt_tokens": 3755.9896907216494,
     "n_prefixes": 660,
-    "n_prefixes_touched": 455,
-    "n_requests": 1783,
+    "n_prefixes_touched": 302,
+    "n_requests": 679,
     "prefix_len_quantiles_over_requests": {
-      "p10": 178.20000000000002,
-      "p50": 465.0,
+      "p10": 178.0,
+      "p50": 461.0,
       "p90": 10248.0,
       "p99": 12215.0
     },
     "requests_per_tenant": [
-      881,
-      178,
-      160,
-      191,
-      183,
-      190
+      342,
+      72,
+      58,
+      76,
+      63,
+      68
     ],
-    "reusable_token_fraction_upper_bound": 0.9145958262355373,
+    "reusable_token_fraction_upper_bound": 0.8054499257679776,
     "working_set_bytes_touched": {
-      "qwen1.5-1.8b": 112852992000,
-      "qwen2.5-1.5b-instruct": 16457728000
+      "qwen1.5-1.8b": 95970459648,
+      "qwen2.5-1.5b-instruct": 13995692032
     },
-    "working_set_tokens_touched": 574000
+    "working_set_tokens_touched": 488131
   }
 }

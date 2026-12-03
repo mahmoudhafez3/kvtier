@@ -5,9 +5,9 @@ name: s3_burst
 description: >
   S1's prefix pool with ON/OFF arrivals: 20 s bursts at 6x the base rate followed by 40 s at 0.25x.
 seed: 0
-duration_s: 900
+duration_s: 1800
 tenants: {n: 8, weights: equal, ws_weights: equal}
-arrivals: {process: onoff, rate_rps: 1.0, on_s: 20, off_s: 40, on_mult: 6.0, off_mult: 0.25}
+arrivals: {process: onoff, rate_rps: 0.18, on_s: 20, off_s: 40, on_mult: 6.0, off_mult: 0.25}
 prefixes:
   zipf_s: 1.0
   shared_prob: 0.5

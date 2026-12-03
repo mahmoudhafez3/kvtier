@@ -5,12 +5,12 @@ description: >
   Tenant 0 issues half of the requests and owns 70% of the private prefixes; tenants 1-5 are small.
   Most prefixes are tenant-private (shared_fraction 0.2) so isolation and quotas matter.
 seed: 0
-duration_s: 900
+duration_s: 1800
 tenants:
   n: 6
   weights: [0.5, 0.1, 0.1, 0.1, 0.1, 0.1]
   ws_weights: [0.7, 0.06, 0.06, 0.06, 0.06, 0.06]
-arrivals: {process: poisson, rate_rps: 2.0}
+arrivals: {process: poisson, rate_rps: 0.38}
 prefixes:
   zipf_s: 0.9
   shared_prob: 0.2

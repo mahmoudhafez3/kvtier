@@ -1,5 +1,5 @@
 {
-  "content_sha256": "846a4141d438482949a5d0a68ec9faf4dd170698efe105739f568bcf295d2290",
+  "content_sha256": "f3f3f148dd7a7ba77c6ce016522eeda0d5ae0e078428a284f785eb3af6f961bd",
   "corpus": {
     "kind": "real",
     "longbench": {
@@ -34,11 +34,11 @@
   },
   "files_sha256": {
     "prefixes.csv": "7262b939f7999c5c5d78192464eb92e668327b4c88a46694dcfe35b9911a071a",
-    "requests.csv": "30acc143b8cc96b076261d9f1efa6fdf06a7db6803d68613713ba5ea0469d305"
+    "requests.csv": "97413067f51acf251fb52632b30a47ab42e95e9a7206769ad39852fe1608d814"
   },
   "generator_version": "1.0",
   "git": {
-    "commit": "35ea6d69bca52ce2e7c21bc3f7a367f8f7891445",
+    "commit": "9ea27f15220343375927e6ebae72716c55555973",
     "dirty": true
   },
   "label": "generated workload from public documents; NOT a production trace",
@@ -49,7 +49,7 @@
       "on_mult": 4.0,
       "on_s": 20.0,
       "process": "poisson",
-      "rate_rps": 10.0
+      "rate_rps": 1.43
     },
     "classes": [
       {
@@ -65,7 +65,7 @@
       }
     ],
     "description": "8000 short prefixes (128-512 tokens, WikiText) with near-uniform popularity (Zipf s=0.2). Success criterion: the value-based policy declines to admit/restore and matches no-reuse, while an always-restore tiered cache is slower.\n",
-    "duration_s": 300.0,
+    "duration_s": 1800.0,
     "extra": {},
     "n_tenants": 8,
     "name": "s2_uniform_short_loses",
@@ -105,37 +105,37 @@
     "classes": {
       "short": {
         "prefixes": 8000,
-        "requests": 2993,
+        "requests": 2561,
         "tokens": 2228283
       }
     },
-    "compulsory_miss_fraction": 0.8035415970598062,
-    "max_arrival_s": 299.986137,
-    "mean_prompt_tokens": 337.35850317407284,
+    "compulsory_miss_fraction": 0.8313158922295978,
+    "max_arrival_s": 1799.826796,
+    "mean_prompt_tokens": 337.9160484185865,
     "n_prefixes": 8000,
-    "n_prefixes_touched": 2405,
-    "n_requests": 2993,
+    "n_prefixes_touched": 2129,
+    "n_requests": 2561,
     "prefix_len_quantiles_over_requests": {
       "p10": 146.0,
-      "p50": 259.0,
+      "p50": 260.0,
       "p90": 448.0,
-      "p99": 507.0799999999999
+      "p99": 508.0
     },
     "requests_per_tenant": [
-      408,
-      350,
-      384,
-      362,
-      359,
-      384,
-      371,
-      375
+      348,
+      294,
+      327,
+      309,
+      310,
+      327,
+      318,
+      328
     ],
-    "reusable_token_fraction_upper_bound": 0.1938164344413026,
+    "reusable_token_fraction_upper_bound": 0.16568831793917682,
     "working_set_bytes_touched": {
-      "qwen1.5-1.8b": 131445030912,
-      "qwen2.5-1.5b-instruct": 19169067008
+      "qwen1.5-1.8b": 116553351168,
+      "qwen2.5-1.5b-instruct": 16997363712
     },
-    "working_set_tokens_touched": 668564
+    "working_set_tokens_touched": 592821
   }
 }

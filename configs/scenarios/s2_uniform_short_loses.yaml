@@ -7,9 +7,9 @@ description: >
   Success criterion: the value-based policy declines to admit/restore and matches no-reuse, while an
   always-restore tiered cache is slower.
 seed: 0
-duration_s: 300
+duration_s: 1800
 tenants: {n: 8, weights: equal, ws_weights: equal}
-arrivals: {process: poisson, rate_rps: 10.0}
+arrivals: {process: poisson, rate_rps: 1.43}
 prefixes:
   zipf_s: 0.2
   shared_prob: 0.5
