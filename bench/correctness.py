@@ -12,7 +12,9 @@ import argparse, csv, json, os, random, sys, time
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["cpu", "disk"], default="cpu")
+    ap.add_argument("--mode", choices=["cpu", "disk", "none"], default="cpu")
+    ap.add_argument("--max-batched", type=int, default=0, help="vLLM max_num_batched_tokens (0 = default); controls prefill chunking")
+    ap.add_argument("--dump", default="", help="write generated tokens and top-5 logprobs of both runs to this JSON file")
     ap.add_argument("--lengths", type=int, nargs="*", default=[512, 1024, 4096, 8192, 12288])
     ap.add_argument("--new-tokens", type=int, default=24)
     ap.add_argument("--out", required=True)
@@ -27,11 +29,13 @@ def main() -> int:
         os.environ.update(LMCACHE_LOCAL_DISK="file://" + a.disk_path, LMCACHE_MAX_LOCAL_DISK_SIZE="32")
     from vllm import LLM, SamplingParams
     from vllm.config import KVTransferConfig
+    kw = dict(kv_transfer_config=KVTransferConfig(kv_connector="LMCacheConnectorV1", kv_role="kv_both")) if a.mode != "none" else {}
+    if a.max_batched:
+        kw["max_num_batched_tokens"] = a.max_batched
     llm = LLM(model=a.model, revision=a.revision, dtype="float16", seed=0, gpu_memory_utilization=0.6,
-              max_model_len=max(a.lengths) + 256, enable_prefix_caching=False, enforce_eager=True,
-              kv_transfer_config=KVTransferConfig(kv_connector="LMCacheConnectorV1", kv_role="kv_both"))
+              max_model_len=max(a.lengths) + 256, enable_prefix_caching=False, enforce_eager=True, **kw)
     sp = SamplingParams(temperature=0.0, max_tokens=a.new_tokens, logprobs=5, ignore_eos=True)
-    rng, rows, bad = random.Random(7), [], 0
+    rng, rows, bad, dump = random.Random(7), [], 0, {}
 
     def run(toks):
         t0 = time.perf_counter()
@@ -48,12 +52,15 @@ def main() -> int:
         same = t1 == t2
         dmax = max((abs(l1[i][t] - l2[i][t]) for i in range(min(len(l1), len(l2))) for t in l1[i] if t in l2[i]), default=float("nan"))
         bad += 0 if same else 1
+        dump[str(n)] = dict(run1=dict(tokens=t1, logprobs=l1), run2=dict(tokens=t2, logprobs=l2))
         rows.append(dict(tier=a.mode, prefix_len=n, tokens_identical=int(same), max_abs_logprob_delta=round(dmax, 6),
                          cold_s=round(s1, 4), restored_s=round(s2, 4)))
         print(rows[-1], flush=True)
     with open(a.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
+    if a.dump:
+        json.dump(dump, open(a.dump, "w"))
     print("RESULT " + json.dumps(dict(tier=a.mode, all_tokens_identical=bad == 0, worst_logprob_delta=max(r["max_abs_logprob_delta"] for r in rows))))
     return 1 if bad else 0
 

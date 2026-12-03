@@ -10,7 +10,7 @@ import argparse, csv, os, random, sys, time
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--connector", choices=["none", "lmcache"], required=True)
+    ap.add_argument("--connector", choices=["none", "lmcache", "lmcache_nosave"], required=True)
     ap.add_argument("--lengths", type=int, nargs="*", default=[128, 256, 512, 1024, 2048, 4096, 8192])
     ap.add_argument("--reps", type=int, default=20)
     ap.add_argument("--gap", type=float, default=0.3)
@@ -19,14 +19,15 @@ def main() -> int:
     ap.add_argument("--revision", default="989aa7980e4cf806f80c7fef2b1adb7bc71aa306")
     a = ap.parse_args()
     kw = {}
-    if a.connector == "lmcache":
+    if a.connector.startswith("lmcache"):
         os.environ.update(LMCACHE_CHUNK_SIZE="256", LMCACHE_LOCAL_CPU="True", LMCACHE_MAX_LOCAL_CPU_SIZE="24", PYTHONHASHSEED="0")
         from vllm.config import KVTransferConfig
         kw["kv_transfer_config"] = KVTransferConfig(kv_connector="LMCacheConnectorV1", kv_role="kv_both")
     from vllm import LLM, SamplingParams
     llm = LLM(model=a.model, revision=a.revision, dtype="float16", seed=0, gpu_memory_utilization=0.6,
               max_model_len=max(a.lengths) + 64, enable_prefix_caching=False, enforce_eager=True, **kw)
-    sp = SamplingParams(temperature=0.0, max_tokens=1)
+    extra = {"kv_transfer_params": {"lmcache.skip_save": True}} if a.connector == "lmcache_nosave" else None   # lookup only
+    sp = SamplingParams(temperature=0.0, max_tokens=1, extra_args=extra)
     rng = random.Random(11)
     for n in (256, 2048):   # warm-up
         llm.generate([{"prompt_token_ids": [rng.randrange(1000, 50000) for _ in range(n)]}], sp, use_tqdm=False)
