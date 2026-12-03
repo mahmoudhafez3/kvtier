@@ -1,0 +1,6 @@
+tier,prefix_len,tokens_identical,max_abs_logprob_delta,cold_s,restored_s
+disk,512,1,0.013206,0.5786,0.5592
+disk,1024,1,0.014997,0.6291,0.5644
+disk,4096,1,0.014708,1.4513,0.5685
+disk,8192,1,0.013817,3.8098,0.578
+disk,12288,1,0.015057,7.6564,0.5931
