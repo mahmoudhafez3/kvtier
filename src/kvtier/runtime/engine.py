@@ -41,7 +41,10 @@ class EngineConfig:
     admission: bool = True
     restore_decision: bool = True
     quota_fraction: float = 0.0    # 0 = off; else max share of host tier per tenant when the tier is >90% full
-    min_gain_s: float = 0.0
+    min_gain_s: float = 0.0        # restore decision: decline a restore that saves less than this
+    # store-path overhead of a miss that is stored: overhead(P) = s0 + s1 * P seconds, MEASURED by bench/overhead_micro.py
+    overhead_s0: float = 0.0
+    overhead_s_per_token: float = 0.0
 
 
 class PolicyEngine:
@@ -57,6 +60,8 @@ class PolicyEngine:
         self.lru: "OrderedDict[bytes, int]" = OrderedDict()     # what LMCache's own host LRU still holds (tokens)
         self.lru_tokens = 0
         self.owner: dict = {}
+        self.seen: "OrderedDict[bytes, None]" = OrderedDict()   # bounded set of keys seen before (reuse-probability estimate)
+        self.repeats = 0
         self.tenant_tokens: dict = {}
         self.stats = dict(requests=0, stored=0, skipped_save=0, restores=0, declined=0)
 
@@ -65,22 +70,36 @@ class PolicyEngine:
         head = token_ids[: self.c.key_tokens]
         return hashlib.blake2b(repr(tuple(head)).encode(), digest_size=8).digest()
 
+    def p_reuse(self) -> float:
+        """Smoothed fraction of requests so far whose key had been seen before (1 - compulsory-miss rate)."""
+        return (self.repeats + 1.0) / (self.stats["requests"] + 2.0)
+
     # ---- admission ----------------------------------------------------------------------------
     def on_request(self, token_ids, tenant, now: float) -> bool:
         """Returns True if the request's KV should be STORED (skip_save = not result)."""
         self.stats["requests"] += 1
         key, length = self.key(token_ids), len(token_ids)
         self.policy.observe(key, now)
+        if key in self.seen:
+            self.repeats += 1
+            self.seen.move_to_end(key)
+        else:
+            self.seen[key] = None
+            if len(self.seen) > 200_000:
+                self.seen.popitem(last=False)
         if not self.c.admission:
             self._lru_touch(key, length, store=True)
             return True
         if key in self.shadow:
             self._lru_touch(key, self.shadow.entries[key].length, store=False)
             return True                                   # already stored: nothing to decide
-        if self.c.min_gain_s > 0 and \
-                self.pm.time(length) - self.host.restore_time(length * self.c.kv_bytes_per_token) <= self.c.min_gain_s:
-            self.stats["skipped_save"] += 1               # a hit would not pay for the connector's fixed per-request cost
-            return False
+        if self.c.overhead_s0 > 0 or self.c.overhead_s_per_token > 0:
+            # expected-value admission: a stored prefix pays the measured store overhead once and is reused with the
+            # online-estimated probability p_reuse (fraction of requests that repeat an earlier key)
+            gain = self.pm.time(length) - self.host.restore_time(length * self.c.kv_bytes_per_token)
+            if self.p_reuse() * gain <= self.c.overhead_s0 + self.c.overhead_s_per_token * length:
+                self.stats["skipped_save"] += 1
+                return False
         if self.c.quota_fraction > 0 and tenant is not None:
             cap = self.c.host_capacity_tokens
             if self.shadow.used >= 0.9 * cap * self.c.kv_bytes_per_token and \

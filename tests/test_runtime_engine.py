@@ -77,7 +77,14 @@ def test_decisions_disabled_flags_reproduce_baseline_behaviour():
     assert e.should_restore(toks(1, 100), 0, 100) is True
 
 
-def test_min_gain_gate_skips_small_gains_but_stores_large_ones():
-    e = PolicyEngine(EngineConfig(**{**cfg().__dict__, "min_gain_s": 0.05}))
-    assert e.on_request(list(range(300)), 0, 0.0) is False       # ~0.05 s of prefill: a hit cannot beat the fixed cost
-    assert e.on_request(list(range(10_000, 14_000)), 0, 1.0) is True   # seconds of prefill: worth caching
+def test_expected_value_admission_uses_measured_overhead_and_online_reuse():
+    c = {**cfg().__dict__, "overhead_s_per_token": 6e-5}
+    e = PolicyEngine(EngineConfig(**c))
+    assert e.on_request(list(range(300)), 0, 0.0) is False            # p_reuse~0.33 x ~47 ms gain < 18 ms overhead
+    assert e.on_request(list(range(20_000, 30_000)), 0, 1.0) is True  # seconds of prefill: worth caching
+    # a workload that repeats keys raises p_reuse, and then the same short prefix becomes worth storing
+    e2 = PolicyEngine(EngineConfig(**c))
+    for k in range(40):
+        e2.on_request(list(range(50_000, 50_300)), 0, float(k))
+    assert e2.p_reuse() > 0.9
+    assert e2.on_request(list(range(60_000, 60_300)), 0, 41.0) is True
