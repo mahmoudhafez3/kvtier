@@ -36,12 +36,14 @@ def load(trace_dir):
 
 
 def configure_env(a):
-    if a.system.startswith("lmcache"):
+    if a.system.startswith(("lmcache", "policy")):
         os.environ["LMCACHE_CHUNK_SIZE"] = str(a.chunk)
         os.environ["LMCACHE_LOCAL_CPU"] = "True"
         os.environ["LMCACHE_MAX_LOCAL_CPU_SIZE"] = str(a.cpu_gb)
         os.environ["PYTHONHASHSEED"] = "0"
-        if a.system == "lmcache_disk":
+        if a.system.startswith("policy"):
+            os.environ["LMCACHE_CACHE_POLICY"] = "VALUE"
+        if a.system in ("lmcache_disk", "policy_disk"):
             os.makedirs(a.disk_path, exist_ok=True)
             os.environ["LMCACHE_LOCAL_DISK"] = "file://" + a.disk_path
             os.environ["LMCACHE_MAX_LOCAL_DISK_SIZE"] = str(a.disk_gb)
@@ -98,10 +100,15 @@ async def run(a):
     if a.system.startswith("lmcache"):
         from vllm.config import KVTransferConfig
         kw["kv_transfer_config"] = KVTransferConfig(kv_connector="LMCacheConnectorV1", kv_role="kv_both")
+    elif a.system.startswith("policy"):
+        from vllm.config import KVTransferConfig
+        kw["kv_transfer_config"] = KVTransferConfig(
+            kv_connector="PolicyConnector", kv_role="kv_both", kv_connector_module_path="kvtier.runtime.connector",
+            kv_connector_extra_config={"kvtier_cfg": a.policy_cfg})
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(**kw))
     import threading
     stop_drop = threading.Event()
-    if a.system == "lmcache_disk" and not a.keep_page_cache:
+    if a.system in ("lmcache_disk", "policy_disk") and not a.keep_page_cache:
         start_cache_dropper(a.disk_path, stop_drop)
 
     def prompt_for(i):
@@ -130,7 +137,7 @@ async def run(a):
         t_sub = time.perf_counter() - t0
         t_first = n_out = cached = None
         n_out = 0
-        async for out in engine.generate({"prompt_token_ids": toks}, sp, f"r{r['req_id']}"):
+        async for out in engine.generate({"prompt_token_ids": toks}, sp, f"r{r['req_id']}_t{r['tenant']}"):
             now = time.perf_counter() - t0
             if t_first is None and out.outputs and out.outputs[0].token_ids:
                 t_first = now
@@ -164,7 +171,7 @@ async def run(a):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--trace", required=True)
-    ap.add_argument("--system", required=True, choices=["noreuse", "gpulru", "lmcache_cpu", "lmcache_disk"])
+    ap.add_argument("--system", required=True, choices=["noreuse", "gpulru", "lmcache_cpu", "lmcache_disk", "policy_cpu", "policy_disk"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     ap.add_argument("--revision", default="989aa7980e4cf806f80c7fef2b1adb7bc71aa306")
@@ -177,6 +184,7 @@ def main() -> int:
     ap.add_argument("--cpu-gb", type=float, default=8)
     ap.add_argument("--disk-gb", type=float, default=64)
     ap.add_argument("--disk-path", default="/tmp/kv_lmc_replay")
+    ap.add_argument("--policy-cfg", default="")
     ap.add_argument("--keep-page-cache", action="store_true")
     ap.add_argument("--lmcache-env", nargs="*", default=[], help="extra LMCACHE_* settings as KEY=VALUE")
     a = ap.parse_args()

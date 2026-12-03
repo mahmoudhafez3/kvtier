@@ -40,7 +40,7 @@ def test_restore_declined_when_recompute_is_faster_and_accepted_when_not():
     e = PolicyEngine(cfg(b=B15, disk_bw=0.2e9))              # slow disk, large KV
     k = toks(7, 3000)
     assert e.on_request(k, 0, 0.0)
-    e.lru.clear(); e.lru_tokens = 0                          # pretend it fell out of the host tier -> disk
+    e.shadow.remove(e.key(k))                                # pretend it fell out of the host tier -> disk
     assert not e.should_restore(k, 0, 3000)                  # 3000 x 192 KiB over 0.2 GB/s = 2.9 s > recompute
     e2 = PolicyEngine(cfg())
     k2 = toks(8, 3000)

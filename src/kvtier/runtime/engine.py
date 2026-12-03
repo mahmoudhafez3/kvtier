@@ -109,9 +109,10 @@ class PolicyEngine:
 
     # ---- restore vs recompute -------------------------------------------------------------------
     def tier_for(self, key) -> Tier:
-        if key in self.lru or self.disk is None:
-            return self.host
-        return self.disk
+        """Where would LMCache restore this prefix from? With value eviction the host tier holds the top-valued prefixes,
+        which is what the value shadow tracks; without admission control we mirror LMCache's LRU instead."""
+        resident = (key in self.shadow) if self.c.admission else (key in self.lru)
+        return self.host if (resident or self.disk is None) else self.disk
 
     def should_restore(self, token_ids, computed_tokens: int, hit_tokens: int) -> bool:
         """hit_tokens = total tokens LMCache can supply (beyond vLLM's own cache starts at computed_tokens)."""
