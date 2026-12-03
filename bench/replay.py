@@ -50,6 +50,39 @@ def configure_env(a):
             os.environ[k] = v
 
 
+def start_cache_dropper(path, stop):
+    """Disk-tier realism: LMCache writes its files through the page cache, and the node has hundreds of GB of RAM, so
+    'disk' reads would otherwise be served from memory. This thread fsyncs each finished file and tells the kernel to drop
+    its clean pages (posix_fadvise DONTNEED), so a later restore really reads the disk."""
+    import threading
+    done = {}
+
+    def loop():
+        while not stop.is_set():
+            try:
+                for name in os.listdir(path):
+                    fp = os.path.join(path, name)
+                    try:
+                        st = os.stat(fp)
+                        if done.get(fp) == (st.st_size, st.st_mtime_ns) or time.time() - st.st_mtime < 1.0:
+                            continue
+                        fd = os.open(fp, os.O_RDONLY)
+                        try:
+                            os.fsync(fd)
+                            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+                        finally:
+                            os.close(fd)
+                        done[fp] = (st.st_size, st.st_mtime_ns)
+                    except OSError:
+                        continue
+            except OSError:
+                pass
+            stop.wait(0.5)
+    t = threading.Thread(target=loop, daemon=True)
+    t.start()
+    return t
+
+
 async def run(a):
     from vllm.engine.arg_utils import AsyncEngineArgs
     from vllm.sampling_params import RequestOutputKind, SamplingParams
@@ -66,6 +99,10 @@ async def run(a):
         from vllm.config import KVTransferConfig
         kw["kv_transfer_config"] = KVTransferConfig(kv_connector="LMCacheConnectorV1", kv_role="kv_both")
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(**kw))
+    import threading
+    stop_drop = threading.Event()
+    if a.system == "lmcache_disk" and not a.keep_page_cache:
+        start_cache_dropper(a.disk_path, stop_drop)
 
     def prompt_for(i):
         r = req[i]
@@ -120,6 +157,7 @@ async def run(a):
           "ttft_mean": round(float(np.nanmean(ttft)), 4), "ttft_p50": round(float(np.nanpercentile(ttft, 50)), 4),
           "ttft_p95": round(float(np.nanpercentile(ttft, 95)), 4), "ttft_p99": round(float(np.nanpercentile(ttft, 99)), 4),
           "token_hit_rate": round(float(cached[cached >= 0].sum() / max(1, plen[cached >= 0].sum())), 4)}), flush=True)
+    stop_drop.set()
     engine.shutdown()
 
 
@@ -139,6 +177,7 @@ def main() -> int:
     ap.add_argument("--cpu-gb", type=float, default=8)
     ap.add_argument("--disk-gb", type=float, default=64)
     ap.add_argument("--disk-path", default="/tmp/kv_lmc_replay")
+    ap.add_argument("--keep-page-cache", action="store_true")
     ap.add_argument("--lmcache-env", nargs="*", default=[], help="extra LMCACHE_* settings as KEY=VALUE")
     a = ap.parse_args()
     configure_env(a)
