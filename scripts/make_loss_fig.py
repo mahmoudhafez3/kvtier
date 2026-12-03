@@ -27,7 +27,7 @@ def load():
         for f in glob.glob(os.path.join(d, "replay_*.csv")):
             sysn = os.path.basename(f)[7:-4]
             cfg = os.path.join(d, "policy_cfg.json")
-            if sysn.startswith("policy") and os.path.exists(cfg) and json.load(open(cfg)).get("min_gain_s", 0) <= 0:
+            if sysn.startswith("policy") and os.path.exists(cfg) and (lambda c: not (c.get("min_gain_s", 0) > 0 or c.get("overhead_s_per_token", 0) > 0 or c.get("overhead_s0", 0) > 0))(json.load(open(cfg))):
                 sysn += "_nogate"
             data[(int(m.group(1)), sysn)] = {int(r["req_id"]): (int(r["prefix_len"]), float(r["ttft"])) for r in csv.DictReader(open(f))}
     return data

@@ -90,7 +90,8 @@ def main() -> int:
             cfgp = os.path.join(d, "policy_cfg.json")
             if system.startswith("policy") and os.path.exists(cfgp):   # name the policy variant from its recorded config
                 c = json.load(open(cfgp))
-                tag = ("" if c.get("min_gain_s", 0) > 0 else "_nogate") + ("_quota" if c.get("quota_fraction", 0) > 0 else "")
+                gated = c.get("min_gain_s", 0) > 0 or c.get("overhead_s_per_token", 0) > 0 or c.get("overhead_s0", 0) > 0
+                tag = ("" if gated else "_nogate") + ("_quota" if c.get("quota_fraction", 0) > 0 else "")
                 label = system + tag
             else:
                 label = system

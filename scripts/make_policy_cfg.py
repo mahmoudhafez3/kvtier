@@ -17,6 +17,15 @@ from kvtier.models import MODELS  # noqa: E402
 from kvtier.policy.costmodel import PrefillModel  # noqa: E402
 
 
+def overhead_fit(path):
+    if not Path(path).exists():
+        return {}
+    sys.path.insert(0, str(Path(__file__).parent))
+    from fit_overhead import fit
+    _, _, s0, s1 = fit(list(csv.DictReader(open(path))))
+    return dict(overhead_s0=s0, overhead_s_per_token=s1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prefill-csv", required=True)
@@ -29,8 +38,9 @@ def main():
     ap.add_argument("--no-disk", action="store_true")
     ap.add_argument("--tau", type=float, default=300.0)
     ap.add_argument("--quota", type=float, default=0.0)
-    ap.add_argument("--min-gain", type=float, default=0.05,
-                    help="skip caching/restoring when one hit saves less than this many seconds (fixed connector cost)")
+    ap.add_argument("--min-gain", type=float, default=0.0, help="decline a restore that saves less than this many seconds")
+    ap.add_argument("--overhead-csv", default="data/calibration/store_overhead.csv",
+                    help="bench/overhead_micro.py data; its fit s0+s1*P drives expected-value admission (missing file = no gate)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     d = defaultdict(list)
@@ -43,7 +53,8 @@ def main():
     cfg = dict(kv_bytes_per_token=kv, prefill_t0=pm.t0, prefill_a=pm.a, prefill_c=pm.c, host_bw=a.host_gbps * 1e9,
                host_lat=a.host_lat_s, host_capacity_tokens=int(a.cpu_gb * 1e9 / kv),
                disk_bw=0.0 if a.no_disk else a.disk_gbps * 1e9, disk_lat=a.disk_lat_s, tau_s=a.tau,
-               quota_fraction=a.quota, min_gain_s=a.min_gain)
+               quota_fraction=a.quota, min_gain_s=a.min_gain,
+               **overhead_fit(a.overhead_csv))
     Path(a.out).write_text(json.dumps(cfg, indent=1))
     print(json.dumps(cfg))
 
