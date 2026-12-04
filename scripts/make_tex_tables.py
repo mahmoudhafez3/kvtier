@@ -9,9 +9,9 @@ import os
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-ORDER = ["noreuse", "gpulru", "lmcache_cpu", "lmcache_disk", "policy_disk", "policy_disk_quota"]
+ORDER = ["noreuse", "gpulru", "lmcache_cpu", "lmcache_disk", "policy_disk", "policy_disk_quota_v1"]
 NAMES = {"noreuse": "No reuse", "gpulru": "GPU-only LRU", "lmcache_cpu": "LMCache (CPU)", "lmcache_disk": "LMCache (CPU+disk)",
-         "policy_disk": "Value policy", "policy_disk_quota": "Value policy + quota"}
+         "policy_disk": "Value policy", "policy_disk_quota_v1": "Value policy + quota"}
 BS = chr(92)          # a backslash, to keep LaTeX out of Python escapes
 EOL = BS * 2 + "\n"
 

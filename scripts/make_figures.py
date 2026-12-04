@@ -15,9 +15,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-ORDER = ["noreuse", "gpulru", "lmcache_cpu", "lmcache_disk", "policy_disk", "policy_disk_quota"]
+ORDER = ["noreuse", "gpulru", "lmcache_cpu", "lmcache_disk", "policy_disk", "policy_disk_quota_v1"]
 NAMES = {"noreuse": "no reuse", "gpulru": "GPU-only LRU", "lmcache_cpu": "LMCache CPU", "lmcache_disk": "LMCache CPU+disk",
-         "policy_disk": "value policy", "policy_disk_quota": "value policy + quota"}
+         "policy_disk": "value policy", "policy_disk_quota_v1": "value policy + quota"}
 SCEN = {"s1": "S1 popular long\nvs many short", "s2": "S2 uniform short\n(caching loses)", "s3": "S3 burst", "s4": "S4 noisy neighbour"}
 T95 = {1: float("nan"), 2: 12.71, 3: 4.30, 4: 3.18, 5: 2.78}
 

@@ -1,0 +1,19 @@
+{
+ "kv_bytes_per_token": 28672,
+ "prefill_t0": 0.01158518194489826,
+ "prefill_a": 4.1918585700675454e-05,
+ "prefill_c": 4.3342112870942505e-08,
+ "host_bw": 10900000000.0,
+ "host_lat": 0.002,
+ "host_capacity_tokens": 139508,
+ "disk_bw": 900000000.0,
+ "disk_lat": 0.005,
+ "tau_s": 300.0,
+ "quota_fraction": 0.0,
+ "min_gain_s": 0.0,
+ "lookup_bypass": true,
+ "link_aware": true,
+ "tail_first": true,
+ "overhead_s0": 0.0009293678160919897,
+ "overhead_s_per_token": 3.1449572642320145e-06
+}
