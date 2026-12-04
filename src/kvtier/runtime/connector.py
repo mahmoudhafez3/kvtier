@@ -38,6 +38,7 @@ class PolicyConnector(LMCacheConnectorV1):
         if path:
             self._pe = PolicyEngine(EngineConfig(**json.load(open(path))))
         self._decided: dict[str, bool] = {}
+        self._bypass: set[str] = set()
         self.decision_log: list[tuple] = []
 
     def get_num_new_matched_tokens(self, request, num_computed_tokens):
@@ -47,6 +48,8 @@ class PolicyConnector(LMCacheConnectorV1):
             return super().get_num_new_matched_tokens(request, num_computed_tokens)
         tokens = request.prompt_token_ids
         if rid not in self._decided:                       # first look at this request (lookups repeat while queued)
+            if not pe.may_hit(tokens):                     # never stored: LMCache cannot hit, skip its lookup round trip
+                self._bypass.add(rid)
             store = pe.on_request(tokens, _tenant_of(rid), time.monotonic())
             self._decided[rid] = store
             if not store:
@@ -56,10 +59,12 @@ class PolicyConnector(LMCacheConnectorV1):
                 ktp["lmcache.skip_save"] = True
                 extra["kv_transfer_params"] = ktp
                 sp.extra_args = extra
+        if rid in self._bypass:
+            return 0, False
         n, flag = super().get_num_new_matched_tokens(request, num_computed_tokens)
         if n and n > 0:
             hit_total = num_computed_tokens + n
-            if not pe.should_restore(tokens, num_computed_tokens, hit_total):
+            if not pe.should_restore(tokens, num_computed_tokens, hit_total, time.monotonic()):
                 cfg = self._lmcache_engine.config
                 old = cfg.min_retrieve_tokens
                 cfg.min_retrieve_tokens = 1 << 30
@@ -71,4 +76,5 @@ class PolicyConnector(LMCacheConnectorV1):
 
     def request_finished(self, request, block_ids):
         self._decided.pop(request.request_id, None)
+        self._bypass.discard(request.request_id)
         return super().request_finished(request, block_ids)

@@ -82,7 +82,7 @@ def main() -> int:
     dirs = sorted({d for pat in a.dirs for d in glob.glob(pat) if os.path.isdir(d)})
     table = []
     for d in dirs:
-        m = re.search(r"base_(s\d(?:_thr[\d.]+)?)_seed(\d+)", os.path.basename(d))
+        m = re.search(r"base_(s\d(?:_thr[\d.]+)?(?:_d[\d.]+)?)(?:_[a-zA-Z]\w*?)?_seed(\d+)", os.path.basename(d))
         if not m:
             continue
         for f in sorted(glob.glob(os.path.join(d, "replay_*.csv"))):
@@ -92,6 +92,10 @@ def main() -> int:
                 c = json.load(open(cfgp))
                 ev = c.get("overhead_s_per_token", 0) > 0 or c.get("overhead_s0", 0) > 0
                 tag = ("" if ev else "_gate50ms" if c.get("min_gain_s", 0) > 0 else "_nogate") + ("_quota" if c.get("quota_fraction", 0) > 0 else "")
+                if "lookup_bypass" not in c:
+                    tag += "_v1"                                          # original policy: no bypass, no link awareness, no tail-first
+                else:
+                    tag += "".join(n for k, n in (("lookup_bypass", "_nobypass"), ("link_aware", "_nolink"), ("tail_first", "_notail")) if not c.get(k))
                 label = system + tag
             else:
                 label = system

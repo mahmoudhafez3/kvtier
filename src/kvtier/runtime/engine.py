@@ -45,6 +45,9 @@ class EngineConfig:
     # store-path overhead of a miss that is stored: overhead(P) = s0 + s1 * P seconds, MEASURED by bench/overhead_micro.py
     overhead_s0: float = 0.0
     overhead_s_per_token: float = 0.0
+    lookup_bypass: bool = False    # skip LMCache's lookup for keys this engine never let it store (they cannot hit)
+    link_aware: bool = False       # restore decision also waits for the restores already queued on the shared disk link
+    tail_first: bool = False       # recorded only: tail-first tie-break in the VALUE chunk policy (lmcache_policy.py)
 
 
 class PolicyEngine:
@@ -62,6 +65,8 @@ class PolicyEngine:
         self.owner: dict = {}
         self.seen: "OrderedDict[bytes, None]" = OrderedDict()   # bounded set of keys seen before (reuse-probability estimate)
         self.repeats = 0
+        self.stored: "OrderedDict[bytes, None]" = OrderedDict()  # keys whose KV this engine allowed LMCache to store
+        self.link_free = 0.0                                      # time at which the disk link finishes its queued restores
         self.tenant_tokens: dict = {}
         self.stats = dict(requests=0, stored=0, skipped_save=0, restores=0, declined=0)
 
@@ -88,6 +93,7 @@ class PolicyEngine:
             if len(self.seen) > 200_000:
                 self.seen.popitem(last=False)
         if not self.c.admission:
+            self._mark_stored(key)
             self._lru_touch(key, length, store=True)
             return True
         if key in self.shadow:
@@ -112,6 +118,7 @@ class PolicyEngine:
             if t is not None:
                 self.tenant_tokens[t] = self.tenant_tokens.get(t, 0) - l
         if ok:
+            self._mark_stored(key)
             self.owner[key] = (tenant, length)
             self.tenant_tokens[tenant] = self.tenant_tokens.get(tenant, 0) + length
             self.stats["stored"] += 1
@@ -119,6 +126,17 @@ class PolicyEngine:
         else:
             self.stats["skipped_save"] += 1
         return ok
+
+    def _mark_stored(self, key):
+        self.stored[key] = None
+        self.stored.move_to_end(key)
+        if len(self.stored) > 200_000:
+            self.stored.popitem(last=False)
+
+    def may_hit(self, token_ids) -> bool:
+        """False if LMCache cannot hold this prefix because no earlier request of this key was ever allowed to store it.
+        Call BEFORE on_request (which may mark the key as stored)."""
+        return (not self.c.lookup_bypass) or self.key(token_ids) in self.stored
 
     def _lru_touch(self, key, length, store):
         if key in self.lru:
@@ -137,17 +155,23 @@ class PolicyEngine:
         resident = (key in self.shadow) if self.c.admission else (key in self.lru)
         return self.host if (resident or self.disk is None) else self.disk
 
-    def should_restore(self, token_ids, computed_tokens: int, hit_tokens: int) -> bool:
+    def should_restore(self, token_ids, computed_tokens: int, hit_tokens: int, now: float = 0.0) -> bool:
         """hit_tokens = total tokens LMCache can supply (beyond vLLM's own cache starts at computed_tokens)."""
         n = hit_tokens - computed_tokens
         if n <= 0 or not self.c.restore_decision:
             return True
         key = self.key(token_ids)
         tier = self.tier_for(key)
-        t_restore = tier.restore_time(n * self.c.kv_bytes_per_token)
+        nbytes = n * self.c.kv_bytes_per_token
+        t_restore = tier.restore_time(nbytes)
+        on_link = self.c.link_aware and tier is self.disk
+        if on_link:                                                   # restores share one disk link: wait for the queue
+            t_restore += max(0.0, self.link_free - now)
         t_recompute = self.pm.time(hit_tokens) - self.pm.time(computed_tokens)
         go = (t_recompute - t_restore) > self.c.min_gain_s
         self.stats["restores" if go else "declined"] += 1
+        if go and on_link:
+            self.link_free = max(now, self.link_free) + tier.restore_time(nbytes)
         if go and key in self.lru:
             self.lru.move_to_end(key)
         return go

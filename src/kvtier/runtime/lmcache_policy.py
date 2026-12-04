@@ -9,6 +9,7 @@ prefixes) has the lowest rate and is evicted first; LRU would instead keep it un
 from __future__ import annotations
 
 import heapq
+import math
 import os
 import time
 from collections import OrderedDict
@@ -29,6 +30,10 @@ class ValueCachePolicy(BaseCachePolicy):
         tau = float(os.environ.get("KVTIER_TAU_S", "300"))
         self.est = RateEstimator(tau_s=tau, prior_rate=0.0, max_entries=2_000_000)
         self.evictions = 0
+        # LMCache restores a prefix chunk by chunk from the head, so a chunk is only reachable while all earlier chunks of
+        # its prefix are present. Evicting the TAIL of a prefix first (equal rates, later insertion first) keeps the head
+        # reachable and loses only the tail; evicting the head (what LRU and insertion-order ties do) strands the rest.
+        self.tail_first = os.environ.get("KVTIER_TAIL_FIRST", "1") != "0"
 
     def init_mutable_mapping(self) -> OrderedDict:
         return OrderedDict()
@@ -45,8 +50,13 @@ class ValueCachePolicy(BaseCachePolicy):
 
     def get_evict_candidates(self, cache_dict, num_candidates: int = 1) -> list:
         now = time.monotonic()
-        ranked = ((self.est.rate(_id(k), now), i, k) for i, (k, v) in enumerate(cache_dict.items()) if v.can_evict)
-        out = [k for _, _, k in heapq.nsmallest(num_candidates, ranked)]   # lowest rate; ties -> oldest (insertion order)
+        if self.tail_first:
+            # rates of chunks of one prefix differ only by the ms between their updates: compare them on a log grid
+            ranked = ((round(math.log(self.est.rate(_id(k), now) + 1e-12) * 50), -i, k)
+                      for i, (k, v) in enumerate(cache_dict.items()) if v.can_evict)
+        else:
+            ranked = ((self.est.rate(_id(k), now), i, k) for i, (k, v) in enumerate(cache_dict.items()) if v.can_evict)
+        out = [k for _, _, k in heapq.nsmallest(num_candidates, ranked)]   # lowest rate; ties -> newest (tail) or oldest
         self.evictions += len(out)
         return out
 

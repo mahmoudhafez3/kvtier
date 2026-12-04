@@ -41,6 +41,10 @@ def main():
     ap.add_argument("--min-gain", type=float, default=0.0, help="decline a restore that saves less than this many seconds")
     ap.add_argument("--overhead-csv", default="data/calibration/store_overhead.csv",
                     help="bench/overhead_micro.py data; its fit s0+s1*P drives expected-value admission (missing file = no gate)")
+    ap.add_argument("--v1", action="store_true", help="disable lookup bypass, link-aware restore and tail-first (original policy)")
+    ap.add_argument("--no-bypass", action="store_true")
+    ap.add_argument("--no-link-aware", action="store_true")
+    ap.add_argument("--no-tail-first", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     d = defaultdict(list)
@@ -54,6 +58,8 @@ def main():
                host_lat=a.host_lat_s, host_capacity_tokens=int(a.cpu_gb * 1e9 / kv),
                disk_bw=0.0 if a.no_disk else a.disk_gbps * 1e9, disk_lat=a.disk_lat_s, tau_s=a.tau,
                quota_fraction=a.quota, min_gain_s=a.min_gain,
+               lookup_bypass=not (a.v1 or a.no_bypass), link_aware=not (a.v1 or a.no_link_aware),
+               tail_first=not (a.v1 or a.no_tail_first),
                **overhead_fit(a.overhead_csv))
     Path(a.out).write_text(json.dumps(cfg, indent=1))
     print(json.dumps(cfg))

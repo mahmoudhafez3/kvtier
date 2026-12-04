@@ -88,3 +88,28 @@ def test_expected_value_admission_uses_measured_overhead_and_online_reuse():
         e2.on_request(list(range(50_000, 50_300)), 0, float(k))
     assert e2.p_reuse() > 0.9
     assert e2.on_request(list(range(60_000, 60_300)), 0, 41.0) is True
+
+
+def test_lookup_bypass_only_for_keys_never_stored():
+    e = PolicyEngine(cfg(lookup_bypass=True))
+    p = toks(7, 3000)
+    assert not e.may_hit(p)                                 # first sight: nothing can be in LMCache
+    assert e.on_request(p, 0, 0.0)                          # admitted and stored
+    assert e.may_hit(p)                                     # from now on a lookup can hit
+    q = toks(8, 3000)
+    assert not e.may_hit(q)
+    off = PolicyEngine(cfg(lookup_bypass=False))
+    assert off.may_hit(q)                                   # disabled: always look up
+
+
+def test_link_aware_restore_waits_for_queued_restores():
+    # 8k tokens of Qwen2.5 KV = 235 MB; at 0.5 GB/s the disk restore is ~0.47 s against ~3 s recompute: pays on an idle link
+    e = PolicyEngine(cfg(disk_bw=0.5e9, host_tokens=1000, link_aware=True))
+    p = toks(3, 8000)
+    e.on_request(p, 0, 0.0)
+    assert e.should_restore(p, 0, 8000, now=0.0)
+    waits = [e.should_restore(p, 0, 8000, now=0.0) for _ in range(12)]   # 12 more at the same instant pile up on the link
+    assert waits[0] and not waits[-1]                        # the queue eventually makes recompute the better choice
+    e2 = PolicyEngine(cfg(disk_bw=0.5e9, host_tokens=1000, link_aware=False))
+    e2.on_request(p, 0, 0.0)
+    assert all(e2.should_restore(p, 0, 8000, now=0.0) for _ in range(13))  # blind to the queue
