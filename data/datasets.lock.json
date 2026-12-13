@@ -1,0 +1,47 @@
+{
+  "longbench_data_zip": {
+    "bytes": 113932529,
+    "local": "longbench/data.zip",
+    "path_in_repo": "data.zip",
+    "repo": "zai-org/LongBench",
+    "revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+    "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64",
+    "verified_against_huggingface": true
+  },
+  "tokenizer_qwen1_5_1_8b": {
+    "bytes": 7028015,
+    "local": "tokenizers/qwen1.5-1.8b.tokenizer.json",
+    "path_in_repo": "tokenizer.json",
+    "repo": "Qwen/Qwen1.5-1.8B",
+    "revision": "7846de7ed421727b318d6605a0bfab659da2c067",
+    "sha256": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+    "verified_against_huggingface": false
+  },
+  "tokenizer_qwen2_5_1_5b": {
+    "bytes": 7031645,
+    "local": "tokenizers/qwen2.5-1.5b-instruct.tokenizer.json",
+    "path_in_repo": "tokenizer.json",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "verified_against_huggingface": false
+  },
+  "wikitext103_train_0": {
+    "bytes": 156987808,
+    "local": "wikitext103/train-00000-of-00002.parquet",
+    "path_in_repo": "wikitext-103-raw-v1/train-00000-of-00002.parquet",
+    "repo": "Salesforce/wikitext",
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+    "verified_against_huggingface": true
+  },
+  "wikitext103_validation": {
+    "bytes": 657209,
+    "local": "wikitext103/validation.parquet",
+    "path_in_repo": "wikitext-103-raw-v1/validation-00000-of-00001.parquet",
+    "repo": "Salesforce/wikitext",
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "sha256": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c",
+    "verified_against_huggingface": true
+  }
+}

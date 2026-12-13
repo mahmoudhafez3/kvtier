@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Large or regenerable artefacts 
+data/traces/
+data/raw/
+results/scratch/
+*.safetensors
+*.gguf
+
+# Cluster job logs are kept only after review 
+slurm-*.out
+probe_*.out
+probe_*.err
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Raw run logs (verbose, contain cluster paths): per-request CSVs/JSON/summaries are tracked instead
+results/raw/**/*.log
+results/raw/*.out
+results/raw/m0_*/
+results/raw/lmc*/
+
+paper/

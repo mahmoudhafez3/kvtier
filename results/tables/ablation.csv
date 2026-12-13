@@ -1,0 +1,7 @@
+variant,s4_d4,s1_thr0.05,s1_q15
+"full policy (mean TTFT, s)",1.283,2.631,1.385
+without admission,+3.9%,+20.4%,-18.4%
+without restore check,+0.1%,+15.4%,
+LRU eviction,+17.7%,+10.8%,
+admission over host and disk,+3.7%,-16.2%,-26.7%
+LMCache (reference),+29.2%,+40.6%,-21.8%

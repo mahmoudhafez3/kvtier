@@ -1,0 +1,157 @@
+{
+  "content_sha256": "5cd0be42fc608538666e24e036ca5e6a69de505ffa4fbe378b46f46273c342fc",
+  "corpus": {
+    "kind": "real",
+    "longbench": {
+      "repo": "zai-org/LongBench",
+      "revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+      "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64"
+    },
+    "longbench_subsets": [
+      "2wikimqa",
+      "gov_report",
+      "hotpotqa",
+      "multifieldqa_en",
+      "musique",
+      "narrativeqa",
+      "qasper",
+      "qmsum",
+      "multi_news"
+    ],
+    "tokenizer": "qwen2.5-1.5b-instruct",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizers_version": "0.23.3",
+    "wikitext103": {
+      "repo": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+    }
+  },
+  "environment": {
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "files_sha256": {
+    "prefixes.csv": "b6b731e516a4d266f5f50db0c31756a63d343e1748059e0a7912a148fc55af93",
+    "requests.csv": "57a7f71d090c67670ca26b1d637fb8ebb80a14e95cd72441b37672f2b052c267"
+  },
+  "generator_version": "1.0",
+  "git": {
+    "commit": "4c242b8ca8305f4baff9362ae4897d99a759201b",
+    "dirty": true
+  },
+  "label": "generated workload from public documents; NOT a production trace",
+  "scenario": {
+    "arrivals": {
+      "off_mult": 0.25,
+      "off_s": 40.0,
+      "on_mult": 6.0,
+      "on_s": 20.0,
+      "process": "onoff",
+      "rate_rps": 0.18
+    },
+    "classes": [
+      {
+        "count": 80,
+        "name": "long",
+        "rank": "top",
+        "shared_fraction": 0.6,
+        "source": "longbench",
+        "tokens": [
+          4096,
+          12288
+        ]
+      },
+      {
+        "count": 1500,
+        "name": "short",
+        "rank": "tail",
+        "shared_fraction": 0.3,
+        "source": "wikitext",
+        "tokens": [
+          128,
+          512
+        ]
+      }
+    ],
+    "description": "S1's prefix pool with ON/OFF arrivals: 20 s bursts at 6x the base rate followed by 40 s at 0.25x.\n",
+    "duration_s": 1800.0,
+    "extra": {},
+    "n_tenants": 8,
+    "name": "s3_burst",
+    "output_tokens": [
+      16,
+      32
+    ],
+    "seed": 1,
+    "shared_prob": 0.5,
+    "suffix_tokens": [
+      24,
+      96
+    ],
+    "tenant_weights": [
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125
+    ],
+    "tenant_ws_weights": [
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125
+    ],
+    "zipf_s": 1.0
+  },
+  "summary": {
+    "classes": {
+      "long": {
+        "prefixes": 80,
+        "requests": 356,
+        "tokens": 609669
+      },
+      "short": {
+        "prefixes": 1500,
+        "requests": 364,
+        "tokens": 423118
+      }
+    },
+    "compulsory_miss_fraction": 0.4847222222222222,
+    "max_arrival_s": 1791.922198,
+    "mean_prompt_tokens": 4245.727777777778,
+    "n_prefixes": 1580,
+    "n_prefixes_touched": 349,
+    "n_requests": 720,
+    "prefix_len_quantiles_over_requests": {
+      "p10": 164.0,
+      "p50": 503.5,
+      "p90": 10121.0,
+      "p99": 11629.0
+    },
+    "requests_per_tenant": [
+      96,
+      97,
+      86,
+      86,
+      102,
+      80,
+      83,
+      90
+    ],
+    "reusable_token_fraction_upper_bound": 0.8077634391334614,
+    "working_set_bytes_touched": {
+      "qwen1.5-1.8b": 113911922688,
+      "qwen2.5-1.5b-instruct": 16612155392
+    },
+    "working_set_tokens_touched": 579386
+  }
+}

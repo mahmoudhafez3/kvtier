@@ -1,0 +1,6 @@
+# Shell/sbatch scripts must keep LF line endings: CRLF breaks them on the cluster.
+* text=auto eol=lf
+*.sbatch text eol=lf
+*.sh text eol=lf
+*.png binary
+*.pdf binary

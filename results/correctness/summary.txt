@@ -1,0 +1,15 @@
+rc=0 mode=cpu
+   RESULT {"tier": "cpu", "all_tokens_identical": true, "worst_logprob_delta": 0.015057}
+   {'tier': 'cpu', 'prefix_len': 512, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.013206, 'cold_s': 0.5934, 'restored_s': 0.5802}
+   {'tier': 'cpu', 'prefix_len': 1024, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.014997, 'cold_s': 0.6477, 'restored_s': 0.578}
+   {'tier': 'cpu', 'prefix_len': 4096, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.014708, 'cold_s': 1.4644, 'restored_s': 0.5801}
+   {'tier': 'cpu', 'prefix_len': 8192, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.013817, 'cold_s': 3.8164, 'restored_s': 0.5905}
+   {'tier': 'cpu', 'prefix_len': 12288, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.015057, 'cold_s': 7.6648, 'restored_s': 0.6011}
+rc=0 mode=disk
+   RESULT {"tier": "disk", "all_tokens_identical": true, "worst_logprob_delta": 0.015057}
+   {'tier': 'disk', 'prefix_len': 512, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.013206, 'cold_s': 0.5786, 'restored_s': 0.5592}
+   {'tier': 'disk', 'prefix_len': 1024, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.014997, 'cold_s': 0.6291, 'restored_s': 0.5644}
+   {'tier': 'disk', 'prefix_len': 4096, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.014708, 'cold_s': 1.4513, 'restored_s': 0.5685}
+   {'tier': 'disk', 'prefix_len': 8192, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.013817, 'cold_s': 3.8098, 'restored_s': 0.578}
+   {'tier': 'disk', 'prefix_len': 12288, 'tokens_identical': 1, 'max_abs_logprob_delta': 0.015057, 'cold_s': 7.6564, 'restored_s': 0.5931}
+DONE 2026-12-03T15:54:48+04:00

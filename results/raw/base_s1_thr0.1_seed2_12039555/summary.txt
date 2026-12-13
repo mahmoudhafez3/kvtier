@@ -1,0 +1,5 @@
+PASS lmcache_disk rc=0 secs=1882
+   RESULT {"system": "lmcache_disk", "n": 716, "wall_s": 1799.6, "ttft_mean": 1.3798, "ttft_p50": 0.1389, "ttft_p95": 6.0566, "ttft_p99": 9.2718, "token_hit_rate": 0.7654}
+PASS policy_disk rc=0 secs=1893
+   RESULT {"system": "policy_disk", "n": 716, "wall_s": 1799.7, "ttft_mean": 1.2359, "ttft_p50": 0.1345, "ttft_p95": 5.4832, "ttft_p99": 8.9235, "token_hit_rate": 0.7362}
+DONE 2026-12-11T11:33:15+04:00

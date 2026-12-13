@@ -1,0 +1,9 @@
+PASS noreuse rc=0 secs=1866
+   RESULT {"system": "noreuse", "n": 679, "wall_s": 1799.3, "ttft_mean": 4.7741, "ttft_p50": 3.673, "ttft_p95": 14.2307, "ttft_p99": 19.7093, "token_hit_rate": 0.0}
+PASS gpulru rc=0 secs=1845
+   RESULT {"system": "gpulru", "n": 679, "wall_s": 1796.2, "ttft_mean": 2.2371, "ttft_p50": 1.2425, "ttft_p95": 7.6527, "ttft_p99": 10.772, "token_hit_rate": 0.3204}
+PASS lmcache_cpu rc=0 secs=1872
+   RESULT {"system": "lmcache_cpu", "n": 679, "wall_s": 1796.2, "ttft_mean": 1.8295, "ttft_p50": 0.2298, "ttft_p95": 7.2116, "ttft_p99": 11.1153, "token_hit_rate": 0.4489}
+PASS lmcache_disk rc=0 secs=1868
+   RESULT {"system": "lmcache_disk", "n": 679, "wall_s": 1796.3, "ttft_mean": 0.6652, "ttft_p50": 0.1086, "ttft_p95": 4.3069, "ttft_p99": 7.1486, "token_hit_rate": 0.7778}
+DONE 2026-12-03T14:28:01+04:00

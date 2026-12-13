@@ -1,0 +1,7 @@
+PASS noreuse rc=0 secs=1850
+   RESULT {"system": "noreuse", "n": 742, "wall_s": 1802.0, "ttft_mean": 5.346, "ttft_p50": 4.3427, "ttft_p95": 15.5453, "ttft_p99": 19.1682, "token_hit_rate": 0.0}
+PASS lmcache_disk rc=0 secs=1863
+   RESULT {"system": "lmcache_disk", "n": 742, "wall_s": 1796.6, "ttft_mean": 1.1423, "ttft_p50": 0.1987, "ttft_p95": 5.314, "ttft_p99": 8.4452, "token_hit_rate": 0.7134}
+PASS policy_disk rc=0 secs=1868
+   RESULT {"system": "policy_disk", "n": 742, "wall_s": 1796.6, "ttft_mean": 1.7044, "ttft_p50": 0.7536, "ttft_p95": 5.8805, "ttft_p99": 8.7565, "token_hit_rate": 0.4685}
+DONE 2026-12-11T04:28:00+04:00

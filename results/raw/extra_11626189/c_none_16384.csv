@@ -1,0 +1,6 @@
+tier,prefix_len,tokens_identical,max_abs_logprob_delta,cold_s,restored_s
+none,512,1,0.0,0.5342,0.5371
+none,1024,1,0.0,0.583,0.5889
+none,4096,1,0.0,1.3926,1.3918
+none,8192,1,0.0,3.733,4.2913
+none,12288,1,0.0,7.585,7.5306

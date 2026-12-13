@@ -1,0 +1,5 @@
+model,tier,measured_crossover_tokens
+Qwen1.5-1.8B,cpu,283
+Qwen1.5-1.8B,disk,1841
+Qwen2.5-1.5B-Instruct,cpu,265
+Qwen2.5-1.5B-Instruct,disk,406

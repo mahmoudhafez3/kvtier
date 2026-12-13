@@ -1,0 +1,3 @@
+PASS policy_disk rc=0 secs=1859
+   RESULT {"system": "policy_disk", "n": 696, "wall_s": 1778.7, "ttft_mean": 1.8213, "ttft_p50": 0.2191, "ttft_p95": 9.132, "ttft_p99": 16.6319, "token_hit_rate": 0.7167}
+DONE 2026-12-04T16:54:02+04:00

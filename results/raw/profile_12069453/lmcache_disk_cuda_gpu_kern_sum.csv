@@ -1,0 +1,26 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+75.7,84694522122,5768,14683516.3,7325932.5,109920,71965409,15711129.7,kernel_unified_attention_2d
+6.0,6717176362,57123,117591.4,96384.0,88192,668667,105531.4,void cutlass::Kernel2<cutlass_70_wmma_tensorop_f16_s161616gemm_f16_16x16_64x2_tn_align8>(T1::Params)
+4.7,5260957478,8316,632630.8,309150.0,91551,1407574,500342.5,void cutlass::Kernel2<cutlass_70_tensorop_f16_s884gemm_relu_f16_128x128_tn_align8>(T1::Params)
+4.6,5188272299,54955,94409.5,90175.0,8512,598908,108833.6,kernel_unified_attention_3d
+2.0,2231375003,3500,637535.7,703516.0,93280,787706,178721.8,volta_fp16_s884gemm_fp16_128x256_ldg8_f2f_tn
+1.8,1978669617,43279,45718.9,45632.0,43840,48895,674.7,"void gemv2T_kernel_val<int, int, __half, float, float, float, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __half>, cublasGemvTensorStridedBatched<const float>, cublasGemvTensorStridedBatched<float>, float>>(T13, T6, T6)"
+0.9,989799032,86558,11435.1,11823.5,9856,17024,1097.3,"void gemv2T_kernel_val<int, int, __half, __half, __half, float, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __half>, cublasGemvTensorStridedBatched<const __half>, cublasGemvTensorStridedBatched<__half>, float>>(T13, T6, T6)"
+0.7,790009896,60779,12998.1,5184.0,4863,142975,29774.6,"void vllm::act_and_mul_kernel<c10::Half, __half2, &vllm::silu_kernel<c10::Half>, &vllm::packed_silu_kernel<__half2>, (bool)1, (bool)1, (bool)0>(T1 *, const T1 *, int)"
+0.5,609084868,121557,5010.7,3360.0,2911,37152,6737.3,"std::enable_if<T2>(int)0&&vllm::_typeConvert<T1>::exists, void>::type vllm::fused_add_rms_norm_kernel<c10::Half, (int)8>(T1 *, long, T1 *, const T1 *, float, int, int)"
+0.5,576666457,11676,49389.0,49440.0,46207,53119,1065.6,void cutlass::Kernel2<cutlass_70_wmma_tensorop_s161616gemm_f16_16x16_64x2_tn_align8>(T1::Params)
+0.5,537477551,3612,148803.3,149055.0,58912,191103,17356.9,volta_fp16_s884gemm_fp16_128x128_ldg8_f2f_stages_32x1_tn
+0.3,307215387,23352,13155.8,13903.5,11168,20480,1431.4,void cutlass::Kernel2<cutlass_70_wmma_tensorop_s161616gemm_f16_32x32_64x2_tn_align8>(T1::Params)
+0.3,292110448,60779,4806.1,3265.0,2847,33056,6005.6,"void vllm::rotary_embedding_kernel<c10::Half, (bool)1>(const long *, T1 *, T1 *, const T1 *, int, long, long, long, int, int, int)"
+0.2,208867394,66631,3134.7,3360.0,1984,5184,568.1,"void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, __half, float, __half, (bool)0, __half, __half, __half, (bool)1, (bool)0, (bool)0>(cublasLt::cublasSplitKParams<T6>, const T4 *, const T10 *, T9 *, T5 *, const T6 *, const T6 *, const T11 *, const T4 *, T11 *, void *, long, T6 *, int *, T6 *, T6 *, const T6 *, const T6 *, const T6 *, const T6 *, const T6 *)"
+0.2,189883483,54955,3455.3,3232.0,2943,6624,512.2,reduce_segments
+0.2,186226364,311,598798.6,599484.0,488924,602332,8850.1,"void lmc::load_and_reshape_multi_layer_kernel<long, (bool)0, (EngineKVFormat)2>(T1 *, T1 **, const long *, int, int, int, int, int, int, int)"
+0.2,171781023,1792,95859.9,80447.0,23392,245150,69452.8,void cutlass::Kernel2<cutlass_70_wmma_tensorop_f16_s161616gemm_f16_32x32_64x2_tn_align8>(T1::Params)
+0.1,157091630,60751,2585.8,1984.0,1727,13696,2285.0,reshape_and_cache_kernel_flash
+0.1,102256313,616,166000.5,163039.5,146847,198878,11551.7,volta_fp16_s884gemm_fp16_128x128_ldg8_f2f_tn
+0.1,86231261,728,118449.5,112191.5,12800,266654,85591.1,void cutlass::Kernel2<cutlass_70_tensorop_f16_s884gemm_relu_f16_64x64_tn_align8>(T1::Params)
+0.1,64226180,1428,44976.3,30015.5,14304,145183,36886.4,volta_fp16_s884gemm_fp16_128x64_ldg8_f2f_tn
+0.1,60210224,308,195487.7,101215.5,93535,512509,126366.0,volta_fp16_s884gemm_fp16_256x128_ldg8_f2f_tn
+0.0,51988626,392,132624.0,151246.5,61536,192030,45116.0,volta_fp16_s884gemm_fp16_128x128_ldg8_relu_f2f_stages_32x1_tn
+0.0,38533101,812,47454.6,43759.5,40575,65087,6704.8,volta_fp16_s884gemm_fp16_64x128_ldg8_relu_f2f_tn
+0.0,30304453,11676,2595.4,2400.0,2271,4959,346.4,"void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, __half, float, __half, (bool)0, __half, __half, __half, (bool)1, (bool)1, (bool)0>(cublasLt::cublasSplitKParams<T6>, const T4 *, const T10 *, T9 *, T5 *, const T6 *, const T6 *, const T11 *, const T4 *, T11 *, void *, long, T6 *, int *, T6 *, T6 *, const T6 *, const T6 *, const T6 *, const T6 *, const T6 *)"

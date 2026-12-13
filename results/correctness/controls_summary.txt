@@ -1,0 +1,27 @@
+PASS sweep_q25_cpu rc=0 secs=139
+PASS sweep_q15_cpu rc=0 secs=122
+PASS sweep_q25_disk rc=0 secs=369
+PASS sweep_q15_disk rc=0 secs=211
+PASS overhead_nosave rc=0 secs=203
+PASS ctrl_none_2048 rc=0 secs=95
+PASS ctrl_none_16384 rc=0 secs=83
+PASS ctrl_cpu_16384 rc=0 secs=102
+== cold vs cold with different prefill chunking (none, 2048 vs 16384 batched tokens)
+P=   512  tokens_identical=1  max|dlogprob|=0.00000
+P=  1024  tokens_identical=1  max|dlogprob|=0.00000
+P=  4096  tokens_identical=1  max|dlogprob|=0.02067
+P=  8192  tokens_identical=1  max|dlogprob|=0.01839
+P= 12288  tokens_identical=1  max|dlogprob|=0.02015
+== determinism: cold run vs its repeat (none, 16384)
+P=   512  tokens_identical=1  max|dlogprob|=0.00000
+P=  1024  tokens_identical=1  max|dlogprob|=0.00000
+P=  4096  tokens_identical=1  max|dlogprob|=0.00000
+P=  8192  tokens_identical=1  max|dlogprob|=0.00000
+P= 12288  tokens_identical=1  max|dlogprob|=0.00000
+== restored (cpu tier) vs cold (none), both 16384
+P=   512  tokens_identical=1  max|dlogprob|=0.00000
+P=  1024  tokens_identical=1  max|dlogprob|=0.00000
+P=  4096  tokens_identical=1  max|dlogprob|=0.00000
+P=  8192  tokens_identical=1  max|dlogprob|=0.00000
+P= 12288  tokens_identical=1  max|dlogprob|=0.00000
+DONE 2026-12-03T21:46:44+04:00
